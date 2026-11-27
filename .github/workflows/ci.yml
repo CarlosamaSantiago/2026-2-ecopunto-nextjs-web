@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: http://localhost:4000/api
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Pruebas unitarias
+        run: pnpm test:cov
+
+      - name: Instalar navegador de Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Los tests @backend necesitan el API: aquí corren solo los del front.
+      # TODO(Santiago): job que levante el API (docker) para correr también los @backend.
+      - name: Pruebas E2E (sin backend)
+        run: pnpm test:e2e --grep-invert @backend
+
+  # TODO(Santiago): despliegue a Vercel cuando el push es a main.
+  # Lo más simple: conectar el repo en vercel.com (despliega solo en cada push)
+  # y configurar API_URL con la URL del backend desplegado.

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de diseño de EcoPunto (tomados del Figma "EcoPunto – Prototipo").
+ * Úsenlos SIEMPRE vía clases de Tailwind: bg-brand-700, text-ink-500, bg-cream...
+ * Nada de colores sueltos (#123456) en los componentes: consistencia = nota.
+ */
+@theme {
+  /* Verde EcoPunto */
+  --color-brand-50: #eef4ea;
+  --color-brand-100: #dde9d4;
+  --color-brand-200: #c3d8b5;
+  --color-brand-300: #9cc08a;
+  --color-brand-500: #5d8f5a;
+  --color-brand-600: #3a6b4c;
+  --color-brand-700: #234a3a; /* botones principales, header */
+  --color-brand-800: #1b3a2d;
+  --color-brand-900: #132a21;
+
+  /* Fondos */
+  --color-cream: #f7f5ee; /* fondo de la app */
+  --color-sand: #efece2; /* tarjetas secundarias */
+  --color-line: #e6e2d6; /* bordes */
+
+  /* Texto */
+  --color-ink-900: #1c2b24;
+  --color-ink-700: #3d4a43;
+  --color-ink-500: #6b7468;
+  --color-ink-300: #a3aa9f;
+
+  /* Categorías (chips y pines del mapa) */
+  --color-battery: #5d8f5a; /* pilas */
+  --color-electronic: #3b7ddd; /* electrónicos */
+  --color-oil: #e08a2c; /* aceite */
+  --color-oil-50: #fdf1e3;
+  --color-electronic-50: #e8f0fc;
+
+  /* Estados */
+  --color-danger: #c0392b;
+  --color-danger-50: #fbeae8;
+  --color-warning: #e08a2c;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream text-ink-900 font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink-900 font-serif;
+  }
+  :focus-visible {
+    @apply outline-brand-600 outline-2 outline-offset-2;
+  }
+}
+
+/* Leaflet necesita su CSS para que el mapa no se vea roto */
+@import "leaflet/dist/leaflet.css";
