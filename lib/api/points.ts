@@ -138,9 +138,14 @@ export async function updateAddress(id: string, input: Partial<AddressInput>) {
 }
 
 export async function setDefaultAddress(id: string) {
-  const { data } = await http.patch<Address>(`/addresses/${id}/default`, null, {
-    headers: await authHeaders(),
-  });
+  // Body vacío {} (no null): el parser JSON del backend rechaza "null".
+  const { data } = await http.patch<Address>(
+    `/addresses/${id}/default`,
+    {},
+    {
+      headers: await authHeaders(),
+    },
+  );
   return data;
 }
 
