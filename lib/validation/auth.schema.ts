@@ -29,8 +29,12 @@ export const registerSchema = z.object({
     .regex(/\d/, "Debe tener un número"),
 });
 
+/** Código TOTP: acepta "123 456" (como lo muestra Google Authenticator). */
 export const twoFactorSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "El código tiene 6 dígitos"),
+  code: z
+    .string()
+    .transform((value) => value.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/, "El código tiene 6 dígitos")),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
