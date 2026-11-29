@@ -15,8 +15,6 @@ const ICONS = {
   gift: Gift,
 } as const;
 
-export const REWARD_ICON_NAMES = Object.keys(ICONS) as (keyof typeof ICONS)[];
-
 export function RewardIcon({ name, className }: { name: string; className?: string }) {
   const Icon = ICONS[name as keyof typeof ICONS] ?? Gift;
   return (

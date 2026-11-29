@@ -41,3 +41,19 @@ export function rewardAvailability(
 
 /** 120000 → "120.000 L" */
 export const formatLiters = (liters: number) => `${new Intl.NumberFormat("es-CO").format(liters)} L`;
+
+/** Íconos que el admin puede elegir para un cupón (los traduce <RewardIcon>). */
+export const REWARD_ICONS = ["gift", "tag", "coffee", "ticket", "sprout", "leaf", "shopping-bag"] as const;
+
+/**
+ * GET /rewards devuelve un arreglo (no paginado). Para el panel admin lo paginamos aquí
+ * con la misma forma Paginated<T> que usa el resto de la app y <Pagination>.
+ */
+export function paginateArray<T>(items: T[], page: number, limit: number) {
+  const totalPages = Math.max(1, Math.ceil(items.length / limit));
+  const current = Math.min(Math.max(page, 1), totalPages);
+  return {
+    data: items.slice((current - 1) * limit, current * limit),
+    meta: { total: items.length, page: current, limit, totalPages },
+  };
+}
