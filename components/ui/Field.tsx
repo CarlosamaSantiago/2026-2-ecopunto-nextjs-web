@@ -21,15 +21,22 @@ const inputClass = (error?: string, withIcon?: boolean) =>
     withIcon && "pl-11",
   );
 
-function FieldWrapper({ label, name, error, hint, children }: FieldProps & { children: ReactNode }) {
+/** fieldId: id del input (por defecto = name). Pásenlo si hay 2 formularios iguales en la página. */
+function FieldWrapper({
+  label,
+  fieldId,
+  error,
+  hint,
+  children,
+}: Omit<FieldProps, "name"> & { fieldId: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-ink-700 text-sm font-semibold">
+      <label htmlFor={fieldId} className="text-ink-700 text-sm font-semibold">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${name}-error`} role="alert" className="text-danger text-sm">
+        <p id={`${fieldId}-error`} role="alert" className="text-danger text-sm">
           {error}
         </p>
       ) : hint ? (
@@ -42,6 +49,7 @@ function FieldWrapper({ label, name, error, hint, children }: FieldProps & { chi
 export function TextField({
   label,
   name,
+  id,
   error,
   hint,
   icon,
@@ -49,7 +57,7 @@ export function TextField({
   ...props
 }: FieldProps & ComponentProps<"input">) {
   return (
-    <FieldWrapper label={label} name={name} error={error} hint={hint}>
+    <FieldWrapper label={label} fieldId={id ?? name} error={error} hint={hint}>
       <div className="relative">
         {icon && (
           <span className="text-ink-500 pointer-events-none absolute top-1/2 left-4 -translate-y-1/2">
@@ -57,10 +65,10 @@ export function TextField({
           </span>
         )}
         <input
-          id={name}
+          id={id ?? name}
           name={name}
           aria-invalid={!!error}
-          aria-describedby={error ? `${name}-error` : undefined}
+          aria-describedby={error ? `${id ?? name}-error` : undefined}
           className={cn(inputClass(error, !!icon), className)}
           {...props}
         />
@@ -72,15 +80,16 @@ export function TextField({
 export function TextAreaField({
   label,
   name,
+  id,
   error,
   hint,
   className,
   ...props
 }: FieldProps & ComponentProps<"textarea">) {
   return (
-    <FieldWrapper label={label} name={name} error={error} hint={hint}>
+    <FieldWrapper label={label} fieldId={id ?? name} error={error} hint={hint}>
       <textarea
-        id={name}
+        id={id ?? name}
         name={name}
         aria-invalid={!!error}
         className={cn(inputClass(error), "min-h-24", className)}
@@ -93,6 +102,7 @@ export function TextAreaField({
 export function SelectField({
   label,
   name,
+  id,
   error,
   hint,
   options,
@@ -100,9 +110,9 @@ export function SelectField({
   ...props
 }: FieldProps & ComponentProps<"select"> & { options: { value: string; label: string }[] }) {
   return (
-    <FieldWrapper label={label} name={name} error={error} hint={hint}>
+    <FieldWrapper label={label} fieldId={id ?? name} error={error} hint={hint}>
       <select
-        id={name}
+        id={id ?? name}
         name={name}
         aria-invalid={!!error}
         className={cn(inputClass(error), className)}
