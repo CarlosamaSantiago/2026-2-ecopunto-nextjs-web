@@ -38,7 +38,7 @@ export function PanelShell({
           </Link>
         </nav>
       </aside>
-      <main className="bg-cream flex-1 px-5 py-6 md:px-10">
+      <main className="bg-cream min-w-0 flex-1 px-5 py-6 md:px-10">
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
