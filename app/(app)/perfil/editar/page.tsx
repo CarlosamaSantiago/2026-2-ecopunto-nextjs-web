@@ -1,25 +1,20 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { TodoScreen } from "@/components/layout/TodoScreen";
+import { ProfileForm } from "@/components/profile/ProfileForm";
+import { getMe } from "@/lib/api/auth";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Editar perfil" };
 
-/** 👤 Santiago — Figma: (no está en el Figma) */
-export default async function Page() {
+/** 👤 Santiago */
+export default async function EditProfilePage() {
   await requireUser();
+  const me = await getMe();
 
   return (
     <>
       <PageHeader title="Editar perfil" backHref="/perfil" />
-      <TodoScreen
-        owner="Santiago"
-        figma="(no está en el Figma)"
-        tasks={[
-          "Formulario nombre y teléfono (Zod) → updateProfile",
-          "Toast de éxito y revalidatePath('/perfil')",
-        ]}
-      />
+      <ProfileForm fullName={me.fullName} phone={me.phone} email={me.email} />
     </>
   );
 }
