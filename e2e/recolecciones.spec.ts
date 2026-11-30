@@ -38,13 +38,17 @@ test.describe("mis recolecciones @backend", () => {
     await expect(page).toHaveURL(/status=DELIVERED/);
     await expect(page.getByText("Ganaste +100 EcoPuntos")).toBeVisible();
 
+    // La del seed (+100): el flujo completo puede haber entregado otra (+50)
     await page
       .getByRole("link", { name: /Ver recolección del/ })
+      .filter({ hasText: "Ganaste +100 EcoPuntos" })
       .first()
       .click();
+    await expect(page.getByRole("heading", { name: "Seguimiento" })).toBeVisible();
     const timeline = page.getByRole("list", { name: "Seguimiento de la recolección" });
     await expect(timeline.getByText("(completado)")).toHaveCount(4);
-    await expect(page.getByText("Ganaste +100 EcoPuntos").first()).toBeVisible();
+    // visible: true → Next 16 deja la lista anterior montada pero oculta
+    await expect(page.getByText("Ganaste +100 EcoPuntos").filter({ visible: true })).toBeVisible();
     // Entregada: ya no se puede cancelar
     await expect(page.getByRole("button", { name: "Cancelar recolección" })).toHaveCount(0);
   });

@@ -68,3 +68,8 @@ export function pickupFormDataToInput(formData: FormData) {
     notes: text("notes"),
   };
 }
+
+/** Panel admin: asignar reciclador/operador (PATCH /pickups/:id/assign). */
+export const assignOperatorSchema = z.object({
+  operatorId: z.uuid("Elige un operador"),
+});

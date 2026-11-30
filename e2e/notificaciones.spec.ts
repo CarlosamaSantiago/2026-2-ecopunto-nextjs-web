@@ -18,18 +18,21 @@ test.describe("notificaciones @backend", () => {
     await page.getByRole("link", { name: /Notificaciones \(\d+ sin leer\)/ }).click();
     await expect(page).toHaveURL(/\/notificaciones$/);
     await expect(page.getByRole("heading", { name: "Notificaciones" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Sin leer: / }).first()).toBeVisible();
+    const unread = page.getByRole("button", { name: /^Sin leer: / }).first();
+    const title = (await unread.getAttribute("aria-label"))!.replace("Sin leer: ", "");
 
     await page.getByRole("button", { name: "Marcar todas como leídas" }).click();
     await expect(page.getByText("Todas las notificaciones quedaron leídas")).toBeVisible();
-    await expect(page.getByText("Estás al día")).toBeVisible();
+    // La que estaba sin leer ahora aparece leída (sin el prefijo "Sin leer:")
+    await expect(page.getByRole("button", { name: title, exact: true }).first()).toBeVisible();
 
     await page.goto("/inicio");
     await expect(page.getByRole("link", { name: "Notificaciones", exact: true })).toBeVisible();
 
-    // Tocar la notificación del seed lleva a la recolección asignada
+    // Tocar una notificación de asignación lleva a esa recolección
+    // (.first(): otros tests también asignan operadores y crean más de estas)
     await page.goto("/notificaciones");
-    await page.getByRole("button", { name: "Ya tienes reciclador asignado" }).click();
+    await page.getByRole("button", { name: "Ya tienes reciclador asignado" }).first().click();
     await expect(page).toHaveURL(/\/recolecciones\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { name: "Seguimiento" })).toBeVisible();
   });
