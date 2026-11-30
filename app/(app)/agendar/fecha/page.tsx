@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { TodoScreen } from "@/components/layout/TodoScreen";
+import { PickupStepTwo } from "@/components/pickups/PickupStepTwo";
+import { StepProgress } from "@/components/pickups/StepProgress";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { getCategories, getMyAddresses } from "@/lib/api/points";
+import { toUserMessage } from "@/lib/api/client";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agendar recolección" };
@@ -9,19 +13,23 @@ export const metadata: Metadata = { title: "Agendar recolección" };
 export default async function Page() {
   await requireUser();
 
+  let data;
+  try {
+    const [categories, addresses] = await Promise.all([getCategories(), getMyAddresses()]);
+    data = { categories, addresses };
+  } catch (error) {
+    data = { error: toUserMessage(error) };
+  }
+
   return (
-    <>
-      <PageHeader title="Agendar recolección" backHref="/agendar" />
-      <TodoScreen
-        owner="María José"
-        figma="08 Agendar · Fecha y dirección + 08c Confirmando"
-        tasks={[
-          "Paso 2 de 2: días (próximos 5 hábiles), franja horaria, dirección (getMyAddresses), notas",
-          "Tarifa $10.000 (formatCOP)",
-          "Server Action createPickupAction → redirect a /recolecciones/[id]",
-          "Estado 'Confirmando…' (useFormStatus) y reset del draft al terminar",
-        ]}
-      />
-    </>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Agendar recolección" subtitle="Elige día, franja y dirección" backHref="/agendar" />
+      <StepProgress step={2} total={2} />
+      {"error" in data ? (
+        <EmptyState title="No pudimos cargar tus datos" description={data.error} />
+      ) : (
+        <PickupStepTwo categories={data.categories} addresses={data.addresses} />
+      )}
+    </div>
   );
 }

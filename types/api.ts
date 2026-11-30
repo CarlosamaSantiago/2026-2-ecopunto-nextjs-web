@@ -122,6 +122,8 @@ export interface Pickup {
   items: PickupItem[];
   statusHistory?: PickupStatusLog[];
   operator?: Pick<User, "id" | "fullName"> | null;
+  /** Dueño: el backend lo manda en el detalle (GET /pickups/:id), no en la lista. */
+  user?: Pick<User, "id" | "fullName" | "email">;
   createdAt: string;
 }
 
