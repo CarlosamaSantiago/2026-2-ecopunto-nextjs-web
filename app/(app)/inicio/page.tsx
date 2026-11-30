@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Search } from "lucide-react";
+import { Suspense } from "react";
+import { Search } from "lucide-react";
+import { BellLink, NotificationBell } from "@/components/notifications/NotificationBell";
 import { CategoryChips } from "@/components/points/CategoryChips";
 import { NearbyExplorer } from "@/components/points/NearbyExplorer";
 import { requireUser } from "@/lib/session";
@@ -19,14 +21,10 @@ export default async function HomePage() {
           <h1 className="text-3xl font-bold">Hola, {firstName}</h1>
           <p className="text-ink-500 text-sm">Encuentra un punto de reciclaje cercano</p>
         </div>
-        {/* 👤 María José: punto naranja con getUnreadCount() */}
-        <Link
-          href="/notificaciones"
-          aria-label="Notificaciones"
-          className="border-line grid size-11 place-items-center rounded-full border bg-white"
-        >
-          <Bell className="size-5" aria-hidden />
-        </Link>
+        {/* 👤 María José: campana con punto naranja si hay notificaciones sin leer */}
+        <Suspense fallback={<BellLink />}>
+          <NotificationBell />
+        </Suspense>
       </header>
 
       <Link
