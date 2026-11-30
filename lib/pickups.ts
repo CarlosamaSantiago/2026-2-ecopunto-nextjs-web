@@ -98,3 +98,32 @@ export function estimatePoints(
 /** Lo mismo pero desde los items de una recolección ya creada. */
 export const pickupPoints = (items: PickupItem[]) =>
   items.reduce((sum, item) => sum + item.category.pointsReward, 0);
+
+// ---------- Seguimiento ----------
+
+export const PICKUP_STATUSES: PickupStatus[] = [...PICKUP_STEPS, "CANCELLED"];
+
+/** Lee ?status= de la URL: solo acepta estados reales (si no, undefined = todas). */
+export function parseStatus(value: string | string[] | undefined): PickupStatus | undefined {
+  const v = Array.isArray(value) ? value[0] : value;
+  return PICKUP_STATUSES.find((s) => s === v);
+}
+
+/** Texto de cada paso de la línea de tiempo (Figma 14 Seguimiento 1–4). */
+export const STEP_DESCRIPTION: Record<PickupStatus, string> = {
+  SCHEDULED: "Recibimos tu solicitud",
+  ON_THE_WAY: "El reciclador va hacia tu casa",
+  PICKED_UP: "Recogimos tus residuos",
+  DELIVERED: "Los entregamos a un operador autorizado",
+  CANCELLED: "La recolección fue cancelada",
+};
+
+/** "29 de nov, 3:45 p. m." en hora de Cali (para el historial). */
+export const formatDateTime = (iso: string) =>
+  new Intl.DateTimeFormat("es-CO", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: PICKUP_TIME_ZONE,
+  }).format(new Date(iso));

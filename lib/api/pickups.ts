@@ -13,7 +13,10 @@ import type {
 } from "@/types/api";
 import { authHeaders, http } from "./client";
 
-/** 👤 María José — /pickups, /rewards, /notifications */
+/**
+ * 👤 María José — /pickups, /rewards, /notifications
+ * Las rutas sin datos mandan body {} (no null): el parser JSON del backend rechaza "null" con 400.
+ */
 
 // ---------- Recolecciones ----------
 export interface CreatePickupInput {
@@ -48,7 +51,7 @@ export async function reschedulePickup(
 }
 
 export async function cancelPickup(id: string) {
-  const { data } = await http.patch<Pickup>(`/pickups/${id}/cancel`, null, { headers: await authHeaders() });
+  const { data } = await http.patch<Pickup>(`/pickups/${id}/cancel`, {}, { headers: await authHeaders() });
   return data;
 }
 
@@ -95,9 +98,13 @@ export async function getMyRedemptions() {
 }
 
 export async function redeemReward(id: string) {
-  const { data } = await http.post<Redemption>(`/rewards/${id}/redeem`, null, {
-    headers: await authHeaders(),
-  });
+  const { data } = await http.post<Redemption>(
+    `/rewards/${id}/redeem`,
+    {},
+    {
+      headers: await authHeaders(),
+    },
+  );
   return data;
 }
 
@@ -135,9 +142,9 @@ export async function getUnreadCount() {
 }
 
 export async function markNotificationAsRead(id: string) {
-  await http.patch(`/notifications/${id}/read`, null, { headers: await authHeaders() });
+  await http.patch(`/notifications/${id}/read`, {}, { headers: await authHeaders() });
 }
 
 export async function markAllNotificationsAsRead() {
-  await http.patch("/notifications/read-all", null, { headers: await authHeaders() });
+  await http.patch("/notifications/read-all", {}, { headers: await authHeaders() });
 }

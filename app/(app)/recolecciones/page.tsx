@@ -1,26 +1,69 @@
 import type { Metadata } from "next";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { TodoScreen } from "@/components/layout/TodoScreen";
+import { PickupCard } from "@/components/pickups/PickupCard";
+import { StatusFilter } from "@/components/pickups/StatusFilter";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
+import { getPickups } from "@/lib/api/pickups";
+import { toUserMessage } from "@/lib/api/client";
+import { parseStatus } from "@/lib/pickups";
+import { parsePage } from "@/lib/points";
 import { requireUser } from "@/lib/session";
+import { PICKUP_STATUS_LABEL } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Mis recolecciones" };
 
-/** 👤 María José — Figma: (lista; no está en el Figma, usar estilo de 12 Perfil · Historial) */
-export default async function Page() {
+/** 👤 María José — lista paginada con filtro por estado (estilo 12 Perfil · Historial). */
+export default async function Page({ searchParams }: PageProps<"/recolecciones">) {
   await requireUser();
+  const sp = await searchParams;
+  const status = parseStatus(sp.status);
+  const page = parsePage(sp.page);
+
+  let result;
+  let error: string | null = null;
+  try {
+    // El backend ya filtra por rol: el ciudadano solo recibe las suyas.
+    result = await getPickups({ status, page, limit: 5 });
+  } catch (e) {
+    error = toUserMessage(e);
+  }
 
   return (
-    <>
-      <PageHeader title="Mis recolecciones" backHref="/perfil" />
-      <TodoScreen
-        owner="María José"
-        figma="(lista; no está en el Figma, usar estilo de 12 Perfil · Historial)"
-        tasks={[
-          "getPickups({ page, status }) + <Pagination>",
-          "Filtro por estado (chips)",
-          "Tarjeta con fecha, franja, estado (badge) y categorías",
-        ]}
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Mis recolecciones"
+        subtitle={result ? `${result.meta.total} en total` : undefined}
+        backHref="/agendar"
       />
-    </>
+      <StatusFilter basePath="/recolecciones" current={status} />
+
+      {error || !result ? (
+        <EmptyState title="No pudimos cargar tus recolecciones" description={error ?? undefined} />
+      ) : result.data.length === 0 ? (
+        <EmptyState
+          title={status ? `No tienes recolecciones "${PICKUP_STATUS_LABEL[status]}"` : "Aún no has agendado"}
+          description="Pasamos por tu casa por tus pilas, electrónicos y aceite usado."
+          action={
+            <ButtonLink href="/agendar" size="sm" icon={<Plus className="size-4" aria-hidden />}>
+              Agendar recolección
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3">
+            {result.data.map((p) => (
+              <li key={p.id}>
+                <PickupCard pickup={p} />
+              </li>
+            ))}
+          </ul>
+          <Pagination meta={result.meta} basePath="/recolecciones" searchParams={{ status }} />
+        </>
+      )}
+    </div>
   );
 }
