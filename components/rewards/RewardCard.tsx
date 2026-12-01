@@ -12,20 +12,26 @@ import { formatPoints } from "@/lib/utils";
 import type { Reward } from "@/types/api";
 import { RewardIcon } from "./RewardIcon";
 
-/**
- * 👤 María José — cupón del catálogo "Canjea tus puntos" (Figma 10) + overlay de canje
- * exitoso con el código (Figma 11). Confirmación con <ConfirmDialog>, nunca window.confirm.
- */
+// tarjeta de un cupon del catalogo con su boton de canjear
 export function RewardCard({ reward, balance }: { reward: Reward; balance: number }) {
+  // pending mientras se canjea
   const [pending, startTransition] = useTransition();
+  // codigo del canje, cuando existe se abre la ventana de exito
   const [code, setCode] = useState<string | null>(null);
+  // disponible, faltan puntos o agotado
   const availability = rewardAvailability(reward, balance);
+  // "quedan 10" solo si tiene stock limitado
+  const stockText = reward.stock !== null && reward.stock > 0 ? ` · Quedan ${reward.stock}` : "";
 
+  // llama la action, si sale bien guarda el codigo y si no muestra el error
   const redeem = () =>
     startTransition(async () => {
       const res = await redeemRewardAction(reward.id);
-      if (res.ok && res.values?.code) setCode(res.values.code);
-      else toast.error(res.message ?? "No pudimos canjear el cupón");
+      if (res.ok && res.values?.code) {
+        setCode(res.values.code);
+      } else {
+        toast.error(res.message ?? "No pudimos canjear el cupón");
+      }
     });
 
   return (
@@ -35,11 +41,12 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
         <h3 className="font-semibold">{reward.title}</h3>
         <p className="text-ink-500 text-xs">
           {reward.partner ?? "EcoPunto"}
-          {reward.stock !== null && reward.stock > 0 ? ` · Quedan ${reward.stock}` : ""}
+          {stockText}
         </p>
         <p className="text-brand-700 mt-1 text-sm font-bold">{formatPoints(reward.cost)} EcoPuntos</p>
       </div>
 
+      {/* si puede canjear pide confirmacion, si no muestra el boton apagado */}
       {availability.state === "available" ? (
         <ConfirmDialog
           title={`¿Canjear "${reward.title}"?`}
@@ -58,15 +65,17 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
         </Button>
       )}
 
+      {/* ventana con el codigo despues de canjear */}
       {code && <RedeemSuccess title={reward.title} code={code} onClose={() => setCode(null)} />}
     </Card>
   );
 }
 
-/** Figma 11 "Canje exitoso": muestra el código para presentarlo en el comercio. */
+// ventana de canje exitoso con el codigo para mostrar en el comercio
 function RedeemSuccess({ title, code, onClose }: { title: string; code: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
 
+  // copia el codigo al portapapeles
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
@@ -80,6 +89,7 @@ function RedeemSuccess({ title, code, onClose }: { title: string; code: string; 
     <dialog
       ref={(el) => {
         ref.current = el;
+        // se abre sola al aparecer
         if (el && !el.open) el.showModal();
       }}
       onClose={onClose}

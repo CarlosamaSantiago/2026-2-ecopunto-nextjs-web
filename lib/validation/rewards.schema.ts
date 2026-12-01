@@ -1,18 +1,16 @@
 import { z } from "zod";
 import { REWARD_ICONS } from "@/lib/rewards";
 
-/**
- * 👤 María José — Zod del formulario de cupón (mismas reglas que CreateRewardDto del backend).
- * No hay "activo/inactivo": GET /rewards solo devuelve los activos, así que desactivar = Eliminar.
- */
+// validaciones del formulario de cupon, mismas reglas que el backend
 
+// texto opcional, si queda vacio es undefined
 const optionalText = z
   .string()
   .trim()
   .transform((v) => v || undefined)
   .optional();
 
-/** Un <input type="number"> llega como texto: "" → error claro, "1.500" → 1500. */
+// numero entero que llega como texto: "1.500" -> 1500
 const integer = (label: string) =>
   z
     .string()
@@ -25,13 +23,14 @@ const integer = (label: string) =>
         .int("Sin decimales"),
     );
 
+// campos del cupon
 export const rewardSchema = z.object({
   title: z.string().trim().min(3, "El título debe tener al menos 3 letras"),
   description: optionalText,
   cost: integer("el costo").pipe(z.number().positive("El costo debe ser mayor que 0")),
   partner: optionalText,
   icon: z.enum(REWARD_ICONS, { error: "Elige un ícono" }),
-  // Vacío = ilimitado (null). Si escribe algo, entero ≥ 0.
+  // stock vacio es ilimitado (null), si no un entero desde 0
   stock: z
     .string()
     .trim()
@@ -43,8 +42,9 @@ export const rewardSchema = z.object({
 
 export type RewardFormOutput = z.output<typeof rewardSchema>;
 
+// pasa el formulario a un objeto de textos
 export function rewardFormDataToInput(formData: FormData) {
-  const text = (k: string) => String(formData.get(k) ?? "");
+  const text = (key: string) => String(formData.get(key) ?? "");
   return {
     title: text("title"),
     description: text("description"),

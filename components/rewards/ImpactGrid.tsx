@@ -4,8 +4,9 @@ import { formatLiters } from "@/lib/rewards";
 import { formatPoints } from "@/lib/utils";
 import type { RewardsSummary } from "@/types/api";
 
-/** 👤 María José — "Tu impacto" (Figma 10): lo calcula el backend en GET /rewards/me. */
+// "tu impacto": 4 cuadros con los datos que calcula el backend
 export function ImpactGrid({ impact }: { impact: RewardsSummary["impact"] }) {
+  // un cuadro por cada dato
   const tiles = [
     {
       label: "Pilas recicladas",

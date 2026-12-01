@@ -2,9 +2,14 @@ import { Award } from "lucide-react";
 import { levelProgress } from "@/lib/rewards";
 import { formatPoints } from "@/lib/utils";
 
-/** 👤 María José — header verde de "Mis recompensas" (Figma 10): saldo, nivel y barra al siguiente. */
+// recuadro verde: saldo, nivel y barra hacia el siguiente nivel
 export function RewardsHeader({ points }: { points: number }) {
+  // calcula el nivel y el porcentaje
   const level = levelProgress(points);
+  // texto debajo de la barra
+  const nextText = level.next
+    ? `Te faltan ${formatPoints(level.pointsToNext)} para ${level.next}`
+    : "¡Llegaste al nivel más alto!";
   return (
     <section aria-label="Mis EcoPuntos" className="bg-brand-700 rounded-card p-5 text-white">
       <p className="text-sm text-white/80">Tus EcoPuntos</p>
@@ -22,11 +27,7 @@ export function RewardsHeader({ points }: { points: number }) {
       >
         <div className="bg-brand-300 h-full rounded-full" style={{ width: `${level.percent}%` }} />
       </div>
-      <p className="mt-2 text-xs text-white/80">
-        {level.next
-          ? `Te faltan ${formatPoints(level.pointsToNext)} para ${level.next}`
-          : "¡Llegaste al nivel más alto!"}
-      </p>
+      <p className="mt-2 text-xs text-white/80">{nextText}</p>
     </section>
   );
 }
