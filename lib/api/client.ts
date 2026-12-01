@@ -1,7 +1,8 @@
 import "server-only";
 import axios, { isAxiosError } from "axios";
+import { redirect, unstable_rethrow } from "next/navigation";
 import type { ApiErrorBody } from "@/types/api";
-import { getToken } from "@/lib/session";
+import { deleteSession, getToken } from "@/lib/session";
 
 /**
  * Error normalizado del backend. Nest devuelve { statusCode, message, error };
@@ -37,8 +38,19 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (isAxiosError<ApiErrorBody>(error) && error.response) {
+      // 401 con token: la sesión ya no sirve en el API (logout en otro dispositivo,
+      // seed nuevo, JWT_SECRET distinto). Se borra la cookie y se va al login.
+      // En una Server Action se puede borrar la cookie aquí mismo; al renderizar una
+      // página no, así que esa la borra proxy.ts al pasar por /sesion-expirada.
+      if (error.response.status === 401 && error.config?.headers?.Authorization) {
+        const deleted = await deleteSession().then(
+          () => true,
+          () => false,
+        );
+        redirect(deleted ? "/login?motivo=sesion" : "/sesion-expirada");
+      }
       const { message } = error.response.data ?? {};
       const details = Array.isArray(message) ? message : [];
       const text = details.length ? details.join(". ") : ((message as string) ?? error.message);
@@ -59,6 +71,8 @@ export async function authHeaders() {
 
 /** Convierte cualquier error en un mensaje para mostrar al usuario (toast / form). */
 export function toUserMessage(error: unknown): string {
+  // Deja pasar el redirect de sesión expirada (y cualquier otro de Next).
+  unstable_rethrow(error);
   if (error instanceof ApiError) return error.message;
   return "Ocurrió un error inesperado. Intenta de nuevo.";
 }

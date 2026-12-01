@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, Gift, House, ShieldCheck, User } from "lucide-react";
 import { BrandName } from "@/components/layout/Brand";
 import { RoleGate } from "@/components/session/RoleGate";
+import { useSessionStore } from "@/store/session.store";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,13 +15,14 @@ import { cn } from "@/lib/utils";
  */
 const items = [
   { href: "/inicio", label: "Inicio", icon: House },
-  { href: "/agendar", label: "Agendar", icon: CalendarDays },
+  { href: "/agendar", label: "Agendar", icon: CalendarDays, citizenOnly: true },
   { href: "/recompensas", label: "Recompensas", icon: Gift },
   { href: "/perfil", label: "Perfil", icon: User },
 ] as const;
 
 export function BottomNav() {
   const pathname = usePathname();
+  const isCitizen = useSessionStore((s) => !!s.user?.roles.includes("citizen"));
 
   return (
     <nav
@@ -32,8 +34,10 @@ export function BottomNav() {
           <BrandName className="text-2xl" />
         </Link>
         <ul className="flex flex-1 justify-around px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] md:flex-none md:gap-1 md:p-0">
-          {items.map(({ href, label, icon: Icon }) => {
+          {items.map(({ href, label, icon: Icon, ...item }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
+            // Agendar solo lo ve el ciudadano (admin y operador gestionan desde su panel)
+            if ("citizenOnly" in item && !isCitizen) return null;
             return (
               <li key={href}>
                 <Link

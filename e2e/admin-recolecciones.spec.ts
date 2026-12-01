@@ -30,7 +30,7 @@ test("el admin asigna un operador a una recolección nueva @backend", async ({ b
   await admin.getByRole("link", { name: "Agendada", exact: true }).click();
   await expect(admin).toHaveURL(/status=SCHEDULED/);
 
-  const row = admin.locator(`tr:has(a[href="/recolecciones/${pickupId}"])`);
+  const row = admin.locator(`tr:has(a[href="/admin/recolecciones/${pickupId}"])`);
   await row.getByLabel("Operador").selectOption({ label: "Operador San Fernando" });
   await row.getByRole("button", { name: "Asignar" }).click();
   await expect(admin.getByText("Asignada a Operador San Fernando")).toBeVisible();

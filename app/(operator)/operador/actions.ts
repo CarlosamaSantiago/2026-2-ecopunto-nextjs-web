@@ -30,6 +30,8 @@ export async function changePickupStatusAction(
     revalidatePath("/operador");
     revalidatePath("/admin/recolecciones");
     revalidatePath(`/recolecciones/${id}`);
+    revalidatePath(`/operador/recolecciones/${id}`);
+    revalidatePath(`/admin/recolecciones/${id}`);
 
     // al entregar dice cuantos puntos gano el ciudadano
     if (to === "DELIVERED") {

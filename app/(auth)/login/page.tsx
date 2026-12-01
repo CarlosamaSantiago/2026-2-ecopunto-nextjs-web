@@ -6,8 +6,17 @@ import { Skeleton } from "@/components/ui/Spinner";
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
 async function LoginWithRedirect({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { from } = await searchParams;
-  return <LoginForm from={typeof from === "string" ? from : undefined} />;
+  const { from, motivo } = await searchParams;
+  return (
+    <>
+      {motivo === "sesion" && (
+        <p role="status" className="bg-sand text-ink-700 mb-4 rounded-xl px-4 py-3 text-sm">
+          Tu sesión expiró. Inicia sesión de nuevo.
+        </p>
+      )}
+      <LoginForm from={typeof from === "string" ? from : undefined} />
+    </>
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

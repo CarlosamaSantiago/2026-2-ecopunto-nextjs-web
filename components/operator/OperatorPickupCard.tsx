@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowRight, CalendarDays, Clock, MapPin, MessageSquare, XCircle } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, MapPin, MessageSquare, User, XCircle } from "lucide-react";
 import { changePickupStatusAction } from "@/app/(operator)/operador/actions";
 import { PickupStatusBadge } from "@/components/pickups/PickupStatusBadge";
 import { Button } from "@/components/ui/Button";
@@ -42,7 +42,10 @@ export function OperatorPickupCard({ pickup }: { pickup: Pickup }) {
     <Card className="flex flex-col gap-3" aria-label={`Recolección en ${pickup.addressLine}`} role="article">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PickupStatusBadge status={pickup.status} />
-        <Link href={`/recolecciones/${pickup.id}`} className="text-brand-700 text-xs font-semibold underline">
+        <Link
+          href={`/operador/recolecciones/${pickup.id}`}
+          className="text-brand-700 text-xs font-semibold underline"
+        >
           Ver seguimiento
         </Link>
       </div>
@@ -53,6 +56,11 @@ export function OperatorPickupCard({ pickup }: { pickup: Pickup }) {
         <p className="flex items-center gap-2">
           <Clock className="text-ink-500 size-4" aria-hidden /> {TIME_SLOT_LABEL[pickup.timeSlot]}
         </p>
+        {pickup.user && (
+          <p className="flex items-center gap-2 md:col-span-2">
+            <User className="text-ink-500 size-4 shrink-0" aria-hidden /> {pickup.user.fullName}
+          </p>
+        )}
         <p className="flex items-center gap-2 md:col-span-2">
           <MapPin className="text-ink-500 size-4 shrink-0" aria-hidden /> {pickup.addressLine}
         </p>

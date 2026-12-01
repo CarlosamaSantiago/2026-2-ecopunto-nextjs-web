@@ -7,6 +7,8 @@ import type { Role } from "@/types/api";
 export const ROLE_ROUTES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/admin", roles: ["admin"] },
   { prefix: "/operador", roles: ["operator", "admin"] },
+  // Agendar es solo del ciudadano: admin y operador gestionan desde su panel.
+  { prefix: "/agendar", roles: ["citizen"] },
 ];
 
 export const PRIVATE_PREFIXES = [
@@ -34,4 +36,12 @@ export const isPrivatePath = (pathname: string) => PRIVATE_PREFIXES.some((p) => 
 export function canAccess(pathname: string, roles: Role[]): boolean {
   const rule = ROLE_ROUTES.find((r) => matchesPrefix(pathname, r.prefix));
   return !rule || roles.some((role) => rule.roles.includes(role));
+}
+
+/** A dónde mandar a alguien que entra a una ruta que no es para su rol. */
+export function homeFor(roles: Role[]): string {
+  if (roles.includes("citizen")) return HOME_PATH;
+  if (roles.includes("admin")) return "/admin";
+  if (roles.includes("operator")) return "/operador";
+  return HOME_PATH;
 }

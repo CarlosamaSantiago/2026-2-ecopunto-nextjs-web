@@ -37,7 +37,7 @@ test("agendar → asignar → En camino → Recogida → Entregada → +EcoPunto
   // 2) El admin asigna al operador
   const admin = await loginAs(browser, "admin@ecopunto.co");
   await admin.goto("/admin/recolecciones?status=SCHEDULED");
-  const row = admin.locator(`tr:has(a[href="/recolecciones/${pickupId}"])`);
+  const row = admin.locator(`tr:has(a[href="/admin/recolecciones/${pickupId}"])`);
   await row.getByLabel("Operador").selectOption({ label: "Operador San Fernando" });
   await row.getByRole("button", { name: "Asignar" }).click();
   await expect(admin.getByText("Asignada a Operador San Fernando")).toBeVisible();
@@ -46,7 +46,7 @@ test("agendar → asignar → En camino → Recogida → Entregada → +EcoPunto
   const operador = await loginAs(browser, "operador@ecopunto.co");
   await operador.goto("/operador");
   // La tarjeta exacta: la que enlaza al seguimiento de ESTA recolección.
-  const card = () => operador.locator(`[role=article]:has(a[href="/recolecciones/${pickupId}"])`);
+  const card = () => operador.locator(`[role=article]:has(a[href="/operador/recolecciones/${pickupId}"])`);
   const openCard = async (status: string) => {
     // toPass reintenta: con 3 workers en paralelo la lista a veces tarda en reflejar el cambio
     await expect(async () => {
