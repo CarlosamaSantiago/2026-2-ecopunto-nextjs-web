@@ -19,6 +19,8 @@ export default defineConfig({
       include: ["lib/**", "store/**", "components/**"],
       exclude: ["lib/api/**", "**/*.d.ts"],
       reporter: ["text", "html"],
+      // el CI falla si la cobertura baja del 80 %
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },
 });

@@ -108,12 +108,13 @@ Vercel + GitHub Actions. Paso a paso: **[docs/DEPLOY.md](./docs/DEPLOY.md)**.
 
 Medido sobre `main`, con el API REST real y su seed:
 
-| Verificación                   | Resultado              |
-| ------------------------------ | ---------------------- |
-| `pnpm lint` · `pnpm typecheck` | sin errores            |
-| `pnpm test` (Vitest)           | 120 pruebas en verde   |
-| `pnpm test:e2e` (Playwright)   | 37 pruebas en verde    |
-| `pnpm build`                   | compila las 33 páginas |
+| Verificación                   | Resultado                    |
+| ------------------------------ | ---------------------------- |
+| `pnpm lint` · `pnpm typecheck` | sin errores                  |
+| `pnpm test` (Vitest)           | 188 pruebas en verde         |
+| `pnpm test:cov` (cobertura)    | 98 % de líneas (mínimo 80 %) |
+| `pnpm test:e2e` (Playwright)   | 37 pruebas en verde          |
+| `pnpm build`                   | compila las 33 páginas       |
 
 ### Funcionalidades no alcanzadas
 
