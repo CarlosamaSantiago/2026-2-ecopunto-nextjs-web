@@ -6,13 +6,15 @@ import { toUserMessage } from "@/lib/api/client";
 import type { FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
 
-/** 👤 María José — marcar como leída (una o todas). Refresca la lista y el punto de la campana. */
+// acciones de notificaciones: marcar una o todas como leidas
 
+// recarga la lista y la campanita del inicio
 function refresh() {
   revalidatePath("/notificaciones");
   revalidatePath("/inicio");
 }
 
+// marcar una como leida
 export async function markNotificationReadAction(id: string): Promise<FormState> {
   await requireUser();
   try {
@@ -24,6 +26,7 @@ export async function markNotificationReadAction(id: string): Promise<FormState>
   return { ok: true };
 }
 
+// marcar todas como leidas
 export async function markAllNotificationsReadAction(): Promise<FormState> {
   await requireUser();
   try {
