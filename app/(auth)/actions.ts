@@ -68,7 +68,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   redirect("/inicio");
 }
 
-/** 🚧 TODO(Santiago): funciona cuando el backend implemente POST /auth/2fa/verify. */
+/** Segundo paso del login: valida el código TOTP con el tempToken guardado en la cookie. */
 export async function verifyTwoFactorAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = twoFactorSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };

@@ -15,7 +15,13 @@ export default function AppError({
   return (
     <EmptyState
       title="Algo salió mal"
-      description={error.message || "No pudimos cargar esta pantalla."}
+      description={
+        // En producción Next oculta el mensaje real de los errores del servidor:
+        // mostramos un texto amable y el código (digest) para buscarlo en los logs.
+        process.env.NODE_ENV === "development"
+          ? error.message
+          : `No pudimos cargar esta pantalla. Intenta de nuevo en un momento.${error.digest ? ` (código ${error.digest})` : ""}`
+      }
       action={
         <Button variant="secondary" icon={<RotateCcw className="size-4" />} onClick={reset}>
           Reintentar

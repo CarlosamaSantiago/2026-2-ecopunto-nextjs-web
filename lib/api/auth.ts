@@ -1,5 +1,5 @@
 import "server-only";
-import type { AuthResponse, User } from "@/types/api";
+import type { AuthResponse, TwoFactorSetup, User } from "@/types/api";
 import { authHeaders, http } from "./client";
 
 /** 👤 Santiago — /auth */
@@ -29,7 +29,7 @@ export async function logout() {
 }
 
 export async function setupTwoFactor() {
-  const { data } = await http.post<{ otpauthUrl: string; qrCodeDataUrl: string }>("/auth/2fa/setup", null, {
+  const { data } = await http.post<TwoFactorSetup>("/auth/2fa/setup", null, {
     headers: await authHeaders(),
   });
   return data;

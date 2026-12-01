@@ -25,11 +25,12 @@ Copy-Item .env.example .env.local       # Windows PowerShell
 pnpm dev                                # http://localhost:3000
 ```
 
-| Rol      | Correo                 | Contraseña    |
-| -------- | ---------------------- | ------------- |
-| admin    | `admin@ecopunto.co`    | `Ecopunto123` |
-| operator | `operador@ecopunto.co` | `Ecopunto123` |
-| citizen  | `camila@ecopunto.co`   | `Ecopunto123` |
+| Rol                 | Correo                 | Contraseña                                                             |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| admin               | `admin@ecopunto.co`    | `Ecopunto123`                                                          |
+| operator            | `operador@ecopunto.co` | `Ecopunto123`                                                          |
+| citizen             | `camila@ecopunto.co`   | `Ecopunto123`                                                          |
+| citizen con **2FA** | `dosfa@ecopunto.co`    | `Ecopunto123` + código (clave TOTP `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`) |
 
 ## 🧪 Pruebas
 
@@ -61,6 +62,10 @@ pnpm test:e2e --grep-invert @backend     # E2E que no necesitan backend
 | Windows: Git marca todos los archivos cambiados | `git config --global core.autocrlf input`                                                                     |
 
 ---
+
+## ☁️ Despliegue
+
+Vercel + GitHub Actions. Paso a paso: **[docs/DEPLOY.md](./docs/DEPLOY.md)**.
 
 ## 📋 Entrega (completar al final)
 
