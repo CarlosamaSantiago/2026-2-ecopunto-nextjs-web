@@ -81,7 +81,7 @@ export function NearbyExplorer() {
             }
           />
         ) : (
-          <ul className={cn("flex flex-col gap-3 transition-opacity", pending && "opacity-60")}>
+          <ul className={cn("grid gap-3 transition-opacity md:grid-cols-2", pending && "opacity-60")}>
             {points.slice(0, 5).map((p) => (
               <li key={p.id}>
                 <PointCard point={p} distanceKm={p.distanceKm} />

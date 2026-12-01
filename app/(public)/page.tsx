@@ -11,7 +11,7 @@ const features = [
 
 export default function WelcomePage() {
   return (
-    <main className="bg-brand-700 relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-6 pt-20 pb-8 text-white">
+    <main className="bg-brand-700 relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-6 pt-20 pb-8 text-white md:max-w-none md:items-center md:justify-center md:py-16">
       {/* Círculos decorativos del Figma */}
       <span
         aria-hidden
@@ -23,7 +23,7 @@ export default function WelcomePage() {
       />
       <span aria-hidden className="bg-brand-900/60 absolute -right-24 -bottom-24 size-80 rounded-full" />
 
-      <section className="relative flex flex-1 flex-col items-center text-center">
+      <section className="relative flex w-full max-w-md flex-1 flex-col items-center text-center md:flex-none">
         <BrandMark className="mt-16 size-24" />
         <h1 className="mt-6 text-5xl text-white">
           <BrandName />
@@ -45,7 +45,7 @@ export default function WelcomePage() {
         </ul>
       </section>
 
-      <div className="relative mt-10 flex flex-col gap-3">
+      <div className="relative mt-10 flex w-full max-w-md flex-col gap-3">
         <ButtonLink href="/registro" variant="light" size="lg" fullWidth>
           Comenzar
         </ButtonLink>

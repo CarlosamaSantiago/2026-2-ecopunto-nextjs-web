@@ -62,7 +62,7 @@ async function Results({ search, category, page }: { search?: string; category?:
       <p className="text-ink-500 text-sm">
         {result.meta.total} {result.meta.total === 1 ? "punto encontrado" : "puntos encontrados"}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="grid gap-3 md:grid-cols-2">
         {result.data.map((p) => (
           <li key={p.id}>
             <PointCard point={p} />

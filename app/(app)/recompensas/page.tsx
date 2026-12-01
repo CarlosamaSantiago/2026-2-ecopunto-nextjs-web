@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: PageProps<"/recompensas">) 
         {rewards.length === 0 ? (
           <EmptyState title="Pronto habrá cupones" description="Estamos sumando comercios aliados." />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {rewards.map((r) => (
               <li key={r.id}>
                 <RewardCard reward={r} balance={summary.ecoPoints} />

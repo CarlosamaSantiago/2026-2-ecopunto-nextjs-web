@@ -43,7 +43,7 @@ export function AddressManager({ addresses }: { addresses: Address[] }) {
         />
       )}
 
-      <ul className="flex flex-col gap-3" aria-busy={pending}>
+      <ul className="grid gap-3 md:grid-cols-2" aria-busy={pending}>
         {addresses.map((a) => (
           <li key={a.id}>
             <Card className="flex items-start gap-3">
