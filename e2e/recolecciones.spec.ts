@@ -50,11 +50,6 @@ test.describe("mis recolecciones @backend", () => {
     await expect(page.getByRole("button", { name: "Cancelar recolección" })).toHaveCount(0);
   });
 
-  test("un filtro sin resultados muestra el estado vacío", async ({ page }) => {
-    await page.goto("/recolecciones?status=PICKED_UP");
-    await expect(page.getByRole("heading", { name: 'No tienes recolecciones "Recogida"' })).toBeVisible();
-  });
-
   test("reagenda y luego cancela con confirmación", async ({ page }) => {
     await agendar(page);
     await expect(page.getByText("Reciclador: por asignar")).toBeVisible();
@@ -83,4 +78,12 @@ test.describe("mis recolecciones @backend", () => {
     await page.goto("/recolecciones/00000000-0000-4000-8000-000000000000");
     await expect(page.getByRole("heading", { name: "Esta página no existe" })).toBeVisible();
   });
+});
+
+// usa un ciudadano sin recolecciones que ninguna otra prueba toca:
+// con camila fallaba a veces porque el flujo completo, en paralelo, pasa una por "recogida"
+test("un filtro sin resultados muestra el estado vacío @backend", async ({ page }) => {
+  await login(page, "andres.mejia@correo.co");
+  await page.goto("/recolecciones?status=PICKED_UP");
+  await expect(page.getByRole("heading", { name: 'No tienes recolecciones "Recogida"' })).toBeVisible();
 });
