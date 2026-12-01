@@ -99,7 +99,7 @@ Vercel + GitHub Actions. Paso a paso: **[docs/DEPLOY.md](./docs/DEPLOY.md)**.
 
 ## 📋 Entrega
 
-- **URL desplegada:** _pendiente_ (pasos en [docs/DEPLOY.md](./docs/DEPLOY.md)).
+- **URL desplegada:** https://2026-2-ecopunto-nextjs-web.vercel.app
 - **Backend que consume:** API REST [`2026-2-ecopunto-nestjs-api`](https://github.com/CarlosamaSantiago/2026-2-ecopunto-nestjs-api).
 - **Informe de funcionalidades:** se entrega en Intu (autenticación, autorización, gestión del estado y funcionalidades por rol).
 - **Credenciales de prueba:** las de la tabla de arriba (las crea el seed del backend).
