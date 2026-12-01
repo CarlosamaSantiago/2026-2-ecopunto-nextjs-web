@@ -32,18 +32,10 @@ export interface AuthResponse {
   tempToken?: string;
 }
 
-/** POST /auth/2fa/setup */
-export interface TwoFactorSetup {
-  otpauthUrl: string;
-  qrCodeDataUrl: string; // imagen PNG en base64 para <img src>
-  secret: string; // para escribirlo a mano si no se puede escanear
-}
-
 export interface User extends AuthUser {
   phone: string | null;
   isActive: boolean;
   ecoPoints: number;
-  twoFactorEnabled: boolean;
   createdAt: string;
 }
 

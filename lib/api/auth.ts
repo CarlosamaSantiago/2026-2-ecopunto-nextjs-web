@@ -1,5 +1,5 @@
 import "server-only";
-import type { AuthResponse, TwoFactorSetup, User } from "@/types/api";
+import type { AuthResponse, User } from "@/types/api";
 import { authHeaders, http } from "./client";
 
 /** 👤 Santiago — /auth */
@@ -21,29 +21,4 @@ export async function getMe() {
 
 export async function logout() {
   await http.post("/auth/logout", null, { headers: await authHeaders() });
-}
-
-export async function setupTwoFactor() {
-  const { data } = await http.post<TwoFactorSetup>("/auth/2fa/setup", null, {
-    headers: await authHeaders(),
-  });
-  return data;
-}
-
-export async function enableTwoFactor(code: string) {
-  const { data } = await http.post<{ enabled: boolean }>(
-    "/auth/2fa/enable",
-    { code },
-    { headers: await authHeaders() },
-  );
-  return data;
-}
-
-export async function disableTwoFactor(code: string) {
-  const { data } = await http.post<{ enabled: boolean }>(
-    "/auth/2fa/disable",
-    { code },
-    { headers: await authHeaders() },
-  );
-  return data;
 }
