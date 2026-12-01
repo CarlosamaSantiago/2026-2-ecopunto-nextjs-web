@@ -26,7 +26,7 @@ test.describe("puntos @backend", () => {
     const list = page.locator("section", { has: page.getByRole("heading", { name: "Puntos cercanos" }) });
     await expect(list.getByRole("link", { name: /Ver / }).first()).toBeVisible();
 
-    await page.getByRole("button", { name: "Aceite" }).click();
+    await page.getByRole("button", { name: "Aceite", exact: true }).click();
     await expect(list.getByRole("link", { name: "Ver Aceite Limpio Limonar" })).toBeVisible();
     // Con aceite elegido no debe aparecer un punto que solo recibe electrónicos
     await expect(list.getByRole("link", { name: "Ver Reciclatón Cosmocentro" })).toHaveCount(0);
