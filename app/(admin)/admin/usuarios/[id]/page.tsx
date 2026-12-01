@@ -54,8 +54,6 @@ export default async function UserDetailPage({ params }: PageProps<"/admin/usuar
             <dd className="font-semibold">{formatPoints(user.ecoPoints)}</dd>
             <dt className="text-ink-500">Teléfono</dt>
             <dd>{user.phone ?? "—"}</dd>
-            <dt className="text-ink-500">2FA</dt>
-            <dd>{user.twoFactorEnabled ? "Activa" : "No"}</dd>
             <dt className="text-ink-500">Miembro desde</dt>
             <dd>{joined}</dd>
           </dl>

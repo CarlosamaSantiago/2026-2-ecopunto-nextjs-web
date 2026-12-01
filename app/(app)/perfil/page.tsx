@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, House, KeyRound, ShieldCheck, UserPen } from "lucide-react";
+import { ChevronRight, House, ShieldCheck, UserPen } from "lucide-react";
 import { NotificationsToggle } from "@/components/profile/NotificationsToggle";
 import { TransactionItem } from "@/components/profile/TransactionItem";
 import { LogoutButton } from "@/components/session/LogoutButton";
@@ -17,7 +17,6 @@ export const metadata: Metadata = { title: "Mi perfil" };
 const links = [
   { href: "/perfil/editar", label: "Editar perfil", icon: UserPen },
   { href: "/perfil/direcciones", label: "Mis direcciones", icon: House },
-  { href: "/perfil/seguridad", label: "Seguridad (2FA)", icon: KeyRound },
 ];
 
 const memberSince = (iso: string) =>

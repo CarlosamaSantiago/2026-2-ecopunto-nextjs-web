@@ -46,12 +46,8 @@ sequenceDiagram
   U->>N: submit login (email, password)
   N->>N: Zod valida
   N->>A: POST /auth/login
-  A-->>N: { user, token } | { requiresTwoFactor, tempToken }
-  alt 2FA activo
-    N-->>U: cookie tfa_token (5 min) + redirect /login/2fa
-  else
-    N-->>U: cookie token (httpOnly, 2h) + redirect a ?from (si tiene permiso) o /inicio
-  end
+  A-->>N: { user, token }
+  N-->>U: cookie token (httpOnly, 2h) + redirect a ?from (si tiene permiso) o /inicio
 ```
 
 - La cookie es **httpOnly**: JavaScript del navegador no puede leerla (protege de XSS).
@@ -82,7 +78,7 @@ Los **datos del servidor** (puntos, recolecciones...) NO van en Zustand: se pide
 ```
 app/
 ├── (public)/page.tsx            ✅ 01 Bienvenida
-├── (auth)/                      login ✅ · registro ✅ · login/2fa 🚧 · actions.ts ✅
+├── (auth)/                      login ✅ · registro ✅ · actions.ts ✅
 ├── (app)/                       app del ciudadano (layout mobile + BottomNav)
 │   ├── inicio/                  02 Inicio (mapa ✅, lista 🚧)        👤 Joshua
 │   ├── buscar/ puntos/ puntos/[id]/ puntos/[id]/como-llegar/     👤 Joshua
@@ -90,7 +86,7 @@ app/
 │   ├── agendar/ agendar/fecha/                                     👤 María José
 │   ├── recolecciones/ recolecciones/[id]/                          👤 María José
 │   ├── recompensas/ notificaciones/                                👤 María José
-│   └── perfil/ perfil/editar/ perfil/seguridad/                    👤 Santiago
+│   └── perfil/ perfil/editar/ perfil/historial/                    👤 Santiago
 ├── (admin)/admin/               panel admin (layout escritorio)
 │   ├── page · usuarios/ · categorias/                              👤 Santiago
 │   ├── puntos/ (lista, nuevo, [id]/editar)                         👤 Joshua
