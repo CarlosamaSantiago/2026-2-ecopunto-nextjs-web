@@ -12,17 +12,21 @@ import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Recolecciones asignadas" };
 
-/** 👤 María José — Panel del operador: recolecciones asignadas y avanzar estados. */
+// panel del operador: sus recolecciones asignadas para avanzar de estado
 export default async function Page({ searchParams }: PageProps<"/operador">) {
+  // solo operador o admin
   await requireRole("operator", "admin");
+
+  // filtro y pagina de la url
   const sp = await searchParams;
   const status = parseStatus(sp.status);
+  const page = parsePage(sp.page);
 
   let result;
   let error: string | null = null;
   try {
-    // El backend filtra por rol: el operador recibe solo las que tiene asignadas.
-    result = await getPickups({ status, page: parsePage(sp.page), limit: 5 });
+    // el backend solo le devuelve las que tiene asignadas
+    result = await getPickups({ status, page, limit: 5 });
   } catch (e) {
     error = toUserMessage(e);
   }
