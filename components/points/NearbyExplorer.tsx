@@ -2,9 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { LocateFixed, MapPin, X } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
 import { fetchNearbyAction } from "@/app/(app)/inicio/actions";
-import { PointsMapLoader } from "@/components/map/PointsMapLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
@@ -15,16 +14,15 @@ import { PointCard } from "./PointCard";
 import { useUserLocation } from "./useUserLocation";
 
 /**
- * 👤 Joshua — Inicio (Figma 02 Inicio · 02b/c/d filtros · 01b Ubicación · Hoja pin).
+ * 👤 Joshua — Inicio (Figma 02 Inicio · 02b/c/d filtros · 01b Ubicación).
  * Lee categoría y ubicación de useMapFilterStore, pide los puntos al recomendador
- * y los muestra en el mapa y en la lista. Al tocar un pin abre la hoja inferior.
+ * y los muestra en una lista ordenada por cercanía.
  */
 export function NearbyExplorer() {
   const category = useMapFilterStore((s) => s.category);
   const { location, granted, status, request } = useUserLocation();
   const [points, setPoints] = useState<NearbyCollectionPoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -42,46 +40,12 @@ export function NearbyExplorer() {
       } else {
         setError(res.message);
       }
-      setSelectedId(null);
     });
   }, [location.lat, location.lng, category, reloadKey]);
-
-  const selected = points?.find((p) => p.id === selectedId) ?? null;
 
   return (
     <>
       <LocationBanner status={status} onRetry={request} />
-
-      <div className="relative">
-        <PointsMapLoader
-          points={points ?? []}
-          center={location}
-          userLocation={granted ? location : null}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          popups={false}
-          className="rounded-card h-72 w-full"
-        />
-        {selected && (
-          <div
-            role="dialog"
-            aria-label={`Punto seleccionado: ${selected.name}`}
-            className="absolute inset-x-2 bottom-2 z-[500]"
-          >
-            <div className="relative">
-              <PointCard point={selected} distanceKm={selected.distanceKm} className="pr-10 shadow-lg" />
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label="Cerrar"
-                className="text-ink-500 hover:bg-sand absolute top-2 right-2 grid size-8 place-items-center rounded-full"
-              >
-                <X className="size-4" aria-hidden />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
 
       <section aria-busy={pending} aria-live="polite">
         <div className="mb-3 flex items-center justify-between">

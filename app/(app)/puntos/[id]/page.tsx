@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { CalendarClock, Clock, MapPin, Navigation, Phone, Truck } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CategoryBadges, categoryStyle, TONE_ICON_CLASS } from "@/components/points/CategoryBadges";
-import { PointLocationMap } from "@/components/points/PointLocationMap";
 import { VerifiedInfo } from "@/components/points/VerifiedInfo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Badge, Card, VerifiedBadge } from "@/components/ui/Card";
@@ -27,8 +26,6 @@ export default async function Page({ params }: PageProps<"/puntos/[id]">) {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={point.name} subtitle={`${point.neighborhood} · ${point.city}`} backHref="/inicio" />
-
-      <PointLocationMap point={point} />
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">

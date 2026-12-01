@@ -3,7 +3,7 @@ import type { CategorySlug } from "@/types/api";
 
 /**
  * 👤 Joshua — Filtro de la pantalla de inicio (chips Todos / Pilas / Electrónicos / Aceite)
- * y ubicación del usuario. Lo comparten el mapa, la lista de "Puntos cercanos" y Buscar.
+ * y ubicación del usuario. Lo comparten la lista de "Puntos cercanos", Cómo llegar y Buscar.
  */
 const CALI_CENTER = { lat: 3.4516, lng: -76.532 };
 

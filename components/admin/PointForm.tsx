@@ -1,19 +1,18 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { MousePointerClick } from "lucide-react";
-import { PointsMapLoader } from "@/components/map/PointsMapLoader";
 import { Card } from "@/components/ui/Card";
 import { FormError, TextAreaField, TextField } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { initialFormState, type FormState } from "@/lib/form-state";
-import { CALI_CENTER, DAY_NAMES } from "@/lib/points";
+import { DAY_NAMES } from "@/lib/points";
 import type { CollectionPoint, WasteCategory } from "@/types/api";
 
 /**
  * 👤 Joshua — formulario de punto (admin: nuevo y editar).
- * La ubicación se escribe o se elige haciendo clic en el mapa.
+ * La ubicación se escribe como latitud y longitud (se copian de Google Maps).
  * Horario: un checkbox por día con hora de apertura y cierre.
  */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -33,14 +32,6 @@ export function PointForm({
   useActionToast(state);
 
   const v = (k: string, fallback = "") => state.values?.[k] ?? fallback;
-  const [lat, setLat] = useState(v("latitude", point ? String(point.latitude) : ""));
-  const [lng, setLng] = useState(v("longitude", point ? String(point.longitude) : ""));
-
-  const numLat = Number(lat.replace(",", "."));
-  const numLng = Number(lng.replace(",", "."));
-  const hasCoords = lat !== "" && lng !== "" && Number.isFinite(numLat) && Number.isFinite(numLng);
-  const preview = hasCoords ? { lat: numLat, lng: numLng } : CALI_CENTER;
-
   // Si la acción devolvió values (hubo error), mandan sobre los datos del punto.
   const sent = state.values;
   const selectedCategories = new Set(
@@ -105,8 +96,7 @@ export function PointForm({
             name="latitude"
             inputMode="decimal"
             placeholder="3.4372"
-            value={lat}
-            onChange={(e) => setLat(e.target.value)}
+            defaultValue={v("latitude", point ? String(point.latitude) : "")}
             error={state.errors?.latitude}
           />
           <TextField
@@ -114,37 +104,14 @@ export function PointForm({
             name="longitude"
             inputMode="decimal"
             placeholder="-76.5441"
-            value={lng}
-            onChange={(e) => setLng(e.target.value)}
+            defaultValue={v("longitude", point ? String(point.longitude) : "")}
             error={state.errors?.longitude}
           />
         </div>
         <p className="text-ink-500 flex items-center gap-2 text-sm">
-          <MousePointerClick className="size-4" aria-hidden /> También puedes hacer clic en el mapa para
-          ubicar el punto.
+          <MousePointerClick className="size-4 shrink-0" aria-hidden /> En Google Maps, haz clic derecho sobre
+          el lugar y copia las coordenadas.
         </p>
-        <PointsMapLoader
-          points={
-            hasCoords
-              ? [
-                  {
-                    id: "preview",
-                    name: "Ubicación del punto",
-                    latitude: numLat,
-                    longitude: numLng,
-                    categories: [],
-                  },
-                ]
-              : []
-          }
-          center={preview}
-          zoom={hasCoords ? 15 : 12}
-          onMapClick={(la, ln) => {
-            setLat(la.toFixed(5));
-            setLng(ln.toFixed(5));
-          }}
-          className="rounded-card h-64 w-full"
-        />
       </Card>
 
       <Card className="flex flex-col gap-3">
