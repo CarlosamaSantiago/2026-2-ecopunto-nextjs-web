@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: PageProps<"/recolecciones">
         />
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {result.data.map((p) => (
               <li key={p.id}>
                 <PickupCard pickup={p} />

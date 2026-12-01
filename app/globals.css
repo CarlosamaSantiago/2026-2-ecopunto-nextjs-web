@@ -28,7 +28,7 @@
   --color-ink-500: #6b7468;
   --color-ink-300: #a3aa9f;
 
-  /* Categorías (chips y pines del mapa) */
+  /* Categorías (chips y badges) */
   --color-battery: #5d8f5a; /* pilas */
   --color-electronic: #3b7ddd; /* electrónicos */
   --color-oil: #e08a2c; /* aceite */
@@ -62,6 +62,3 @@
     @apply outline-brand-600 outline-2 outline-offset-2;
   }
 }
-
-/* Leaflet necesita su CSS para que el mapa no se vea roto */
-@import "leaflet/dist/leaflet.css";

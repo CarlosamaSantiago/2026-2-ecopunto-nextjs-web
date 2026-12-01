@@ -35,7 +35,7 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
     });
 
   return (
-    <Card className="flex items-center gap-3">
+    <Card className="flex h-full items-center gap-3">
       <RewardIcon name={reward.icon} />
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold">{reward.title}</h3>

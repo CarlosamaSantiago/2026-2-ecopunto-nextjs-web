@@ -27,9 +27,12 @@ export function PointCard({
   const status = getOpenStatus(point.openingHours, now);
 
   return (
-    <Link href={href} className="group block" aria-label={`Ver ${point.name}`}>
+    <Link href={href} className="group block h-full" aria-label={`Ver ${point.name}`}>
       <Card
-        className={cn("group-hover:border-brand-300 flex items-center gap-3 transition-colors", className)}
+        className={cn(
+          "group-hover:border-brand-300 flex h-full items-center gap-3 transition-colors",
+          className,
+        )}
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

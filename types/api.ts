@@ -26,10 +26,8 @@ export interface AuthUser {
 }
 
 export interface AuthResponse {
-  user?: AuthUser;
-  token?: string;
-  requiresTwoFactor?: boolean;
-  tempToken?: string;
+  user: AuthUser;
+  token: string;
 }
 
 export interface User extends AuthUser {

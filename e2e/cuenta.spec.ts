@@ -33,7 +33,8 @@ test.describe("cuenta @backend", () => {
     await page.goto("/perfil");
     await expect(page.getByText("Operador de Unicentro")).toBeVisible();
     // Un operador ve su panel pero no el de administración
-    await expect(page.getByText("Panel de operador")).toBeVisible();
+    const perfil = page.getByRole("main");
+    await expect(perfil.getByText("Panel de operador")).toBeVisible();
     await expect(page.getByText("Panel de administración")).toHaveCount(0);
   });
 

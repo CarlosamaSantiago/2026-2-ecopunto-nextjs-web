@@ -22,10 +22,10 @@ export function PickupCard({
   return (
     <Link
       href={href}
-      className="group block"
+      className="group block h-full"
       aria-label={`Ver recolección del ${formatDate(pickup.scheduledDate)}`}
     >
-      <Card className="group-hover:border-brand-300 flex items-center gap-3 transition-colors">
+      <Card className="group-hover:border-brand-300 flex h-full items-center gap-3 transition-colors">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <PickupStatusBadge status={pickup.status} />

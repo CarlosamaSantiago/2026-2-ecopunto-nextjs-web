@@ -5,7 +5,7 @@ import { getNearbyPoints } from "@/lib/api/points";
 import { toUserMessage } from "@/lib/api/client";
 import type { NearbyCollectionPoint } from "@/types/api";
 
-/** 👤 Joshua — el recomendador, llamado desde el cliente (mapa + lista del inicio). */
+/** 👤 Joshua — el recomendador, llamado desde el cliente (lista del inicio). */
 
 const nearbySchema = z.object({
   lat: z.number().min(-90).max(90),

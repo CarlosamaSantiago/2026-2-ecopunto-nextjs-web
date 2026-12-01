@@ -5,18 +5,17 @@
 
 ## 1. Stack
 
-| Pieza       | Elección                                                    | Nota                                              |
-| ----------- | ----------------------------------------------------------- | ------------------------------------------------- |
-| Framework   | Next.js **16.4** (App Router, Turbopack, `cacheComponents`) | Mismo setup de `2026-2-nextjs-basics`             |
-| UI          | React 19 + Tailwind CSS v4                                  | Tokens del Figma en `app/globals.css`             |
-| Íconos      | `lucide-react`                                              | Son los mismos del Figma                          |
-| Tipografías | Lora (títulos) + Inter (texto), autoalojadas                | `@fontsource-variable/*`: compila sin internet    |
-| Estado      | **Zustand**                                                 | sesión, borrador de recolección, filtros del mapa |
-| HTTP        | axios **solo en el servidor** (`server-only`)               | el JWT nunca llega a JS del navegador             |
-| Validación  | **Zod**                                                     | mismos mensajes y reglas que los DTOs del backend |
-| Toasts      | `sonner`                                                    | nada de `window.alert` (lo revisa el profe)       |
-| Mapa        | Leaflet + react-leaflet + OpenStreetMap                     | gratis, sin API key                               |
-| Tests       | Vitest + Testing Library (unit) · Playwright (E2E)          |                                                   |
+| Pieza       | Elección                                                    | Nota                                               |
+| ----------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| Framework   | Next.js **16.4** (App Router, Turbopack, `cacheComponents`) | Mismo setup de `2026-2-nextjs-basics`              |
+| UI          | React 19 + Tailwind CSS v4                                  | Tokens del Figma en `app/globals.css`              |
+| Íconos      | `lucide-react`                                              | Son los mismos del Figma                           |
+| Tipografías | Lora (títulos) + Inter (texto), autoalojadas                | `@fontsource-variable/*`: compila sin internet     |
+| Estado      | **Zustand**                                                 | sesión, borrador de recolección, filtros de puntos |
+| HTTP        | axios **solo en el servidor** (`server-only`)               | el JWT nunca llega a JS del navegador              |
+| Validación  | **Zod**                                                     | mismos mensajes y reglas que los DTOs del backend  |
+| Toasts      | `sonner`                                                    | nada de `window.alert` (lo revisa el profe)        |
+| Tests       | Vitest + Testing Library (unit) · Playwright (E2E)          |                                                    |
 
 ## 2. Cómo fluye todo
 
@@ -68,7 +67,7 @@ sequenceDiagram
 | Store                         | Para qué                                                                          | Dueño      |
 | ----------------------------- | --------------------------------------------------------------------------------- | ---------- |
 | `store/session.store.ts`      | usuario + roles (auth centralizada)                                               | Santiago   |
-| `store/map-filter.store.ts`   | categoría elegida + ubicación (inicio, mapa, buscar)                              | Joshua     |
+| `store/map-filter.store.ts`   | categoría elegida + ubicación (inicio, buscar)                                    | Joshua     |
 | `store/pickup-draft.store.ts` | borrador de "Agendar recolección" entre paso 1 y 2 (persistido en sessionStorage) | María José |
 
 Los **datos del servidor** (puntos, recolecciones...) NO van en Zustand: se piden en Server Components y se refrescan con `revalidatePath()` después de cada Server Action.
@@ -80,7 +79,7 @@ app/
 ├── (public)/page.tsx            ✅ 01 Bienvenida
 ├── (auth)/                      login ✅ · registro ✅ · actions.ts ✅
 ├── (app)/                       app del ciudadano (layout mobile + BottomNav)
-│   ├── inicio/                  02 Inicio (mapa ✅, lista 🚧)        👤 Joshua
+│   ├── inicio/                  02 Inicio (lista de puntos cercanos)        👤 Joshua
 │   ├── buscar/ puntos/ puntos/[id]/ puntos/[id]/como-llegar/     👤 Joshua
 │   ├── perfil/direcciones/                                         👤 Joshua
 │   ├── agendar/ agendar/fecha/                                     👤 María José
@@ -155,7 +154,6 @@ Checklist del taller para cada lista/formulario:
 - `params` y `searchParams` son **Promises**: `const { id } = await params;`
 - Tipos `PageProps<"/ruta">` / `LayoutProps<"/">` los genera `next typegen` (ya corre en `pnpm typecheck`, `dev` y `build`).
 - `redirect()` dentro de `try/catch`: llamen `unstable_rethrow(error)` en el catch.
-- Leaflet usa `window`: siempre `<PointsMapLoader>` (carga con `ssr: false`).
 - Next agrega su propio `role="alert"` (route announcer): en Playwright busquen alerts dentro del `form`.
 
 ## 6. Tests
