@@ -15,9 +15,11 @@ import { PICKUP_STATUS_LABEL } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Mis recolecciones" };
 
-/** 👤 María José — lista paginada con filtro por estado (estilo 12 Perfil · Historial). */
+// lista de mis recolecciones con filtro por estado y paginacion
 export default async function Page({ searchParams }: PageProps<"/recolecciones">) {
   await requireUser();
+
+  // lee ?status= y ?page= de la url
   const sp = await searchParams;
   const status = parseStatus(sp.status);
   const page = parsePage(sp.page);
@@ -25,7 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/recolecciones">
   let result;
   let error: string | null = null;
   try {
-    // El backend ya filtra por rol: el ciudadano solo recibe las suyas.
+    // pide 5 por pagina, el backend solo devuelve las mias
     result = await getPickups({ status, page, limit: 5 });
   } catch (e) {
     error = toUserMessage(e);
@@ -38,7 +40,10 @@ export default async function Page({ searchParams }: PageProps<"/recolecciones">
         subtitle={result ? `${result.meta.total} en total` : undefined}
         backHref="/agendar"
       />
+      {/* chips de filtro por estado */}
       <StatusFilter basePath="/recolecciones" current={status} />
+
+      {/* error, lista vacia o la lista */}
 
       {error || !result ? (
         <EmptyState title="No pudimos cargar tus recolecciones" description={error ?? undefined} />

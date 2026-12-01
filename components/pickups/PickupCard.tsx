@@ -6,7 +6,7 @@ import { formatDate, formatPoints, TIME_SLOT_LABEL } from "@/lib/utils";
 import type { Pickup } from "@/types/api";
 import { PickupStatusBadge } from "./PickupStatusBadge";
 
-/** 👤 María José — tarjeta de una recolección en "Mis recolecciones" (estilo 12 Perfil · Historial). */
+// tarjeta de una recoleccion en la lista, al tocarla abre el seguimiento
 export function PickupCard({
   pickup,
   href = `/recolecciones/${pickup.id}`,
@@ -14,7 +14,11 @@ export function PickupCard({
   pickup: Pickup;
   href?: string;
 }) {
-  const points = pickup.status === "DELIVERED" ? pickup.pointsAwarded : pickupPoints(pickup.items);
+  // si ya se entrego muestra los puntos que gano, si no los que va a ganar
+  const delivered = pickup.status === "DELIVERED";
+  const points = delivered ? pickup.pointsAwarded : pickupPoints(pickup.items);
+  // nombres de las categorias separados por punto
+  const categories = pickup.items.map((i) => i.category.name).join(" · ");
   return (
     <Link
       href={href}
@@ -26,7 +30,7 @@ export function PickupCard({
           <div className="flex flex-wrap items-center gap-2">
             <PickupStatusBadge status={pickup.status} />
             <span className="text-ink-500 text-xs">
-              {pickup.status === "DELIVERED" ? "Ganaste" : "Ganarás"} +{formatPoints(points)} EcoPuntos
+              {delivered ? "Ganaste" : "Ganarás"} +{formatPoints(points)} EcoPuntos
             </span>
           </div>
           <p className="mt-2 flex items-center gap-1.5 font-semibold capitalize">
@@ -39,7 +43,7 @@ export function PickupCard({
             <MapPin className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{pickup.addressLine}</span>
           </p>
-          <p className="text-ink-700 mt-2 text-sm">{pickup.items.map((i) => i.category.name).join(" · ")}</p>
+          <p className="text-ink-700 mt-2 text-sm">{categories}</p>
         </div>
         <ChevronRight className="text-ink-300 size-5 shrink-0" aria-hidden />
       </Card>
