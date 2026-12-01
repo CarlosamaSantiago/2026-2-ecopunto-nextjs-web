@@ -28,6 +28,13 @@ export const http = axios.create({
   timeout: 10_000,
 });
 
+// POST/PATCH sin cuerpo (ej. http.post("/auth/logout", null)): axios mandaría el texto "null"
+// como JSON y Nest responde 400 "null is not valid JSON". Sin data, no se envía cuerpo.
+http.interceptors.request.use((config) => {
+  if (config.data === null) config.data = undefined;
+  return config;
+});
+
 http.interceptors.response.use(
   (response) => response,
   (error) => {

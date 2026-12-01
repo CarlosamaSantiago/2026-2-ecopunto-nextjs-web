@@ -40,11 +40,86 @@ jobs:
       - name: Instalar navegador de Playwright
         run: pnpm exec playwright install --with-deps chromium
 
-      # Los tests @backend necesitan el API: aquí corren solo los del front.
-      # TODO(Santiago): job que levante el API (docker) para correr también los @backend.
+      # Los tests @backend necesitan el API: corren en el job e2e-backend.
       - name: Pruebas E2E (sin backend)
         run: pnpm test:e2e --grep-invert @backend
 
-  # TODO(Santiago): despliegue a Vercel cuando el push es a main.
-  # Lo más simple: conectar el repo en vercel.com (despliega solo en cada push)
-  # y configurar API_URL con la URL del backend desplegado.
+  # E2E completos contra el API real (rama main de 2026-2-ecopunto-nestjs-api + Postgres).
+  e2e-backend:
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ecopunto
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      API_URL: http://localhost:4000/api
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Descargar el front
+        uses: actions/checkout@v4
+
+      - name: Descargar el API
+        uses: actions/checkout@v4
+        with:
+          repository: CarlosamaSantiago/2026-2-ecopunto-nestjs-api
+          ref: main
+          path: api
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            api/pnpm-lock.yaml
+
+      - name: Levantar el API
+        working-directory: api
+        env:
+          PORT: 4000
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_NAME: ecopunto
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_SYNC: "true"
+          JWT_SECRET: secreto-solo-para-el-ci-e2e
+          CORS_ORIGINS: http://localhost:3000
+          SEED_ENABLED: "true"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          nohup node dist/main.js > ../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:4000/api/health && exit 0; sleep 2; done
+          cat ../api.log; exit 1
+
+      - name: Instalar dependencias del front
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar navegador de Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Pruebas E2E completas (con backend)
+        run: pnpm test:e2e
+
+      - name: Log del API si algo falla
+        if: failure()
+        run: cat api.log
+
+  # Despliegue: Vercel (integración con GitHub) despliega cada push a main y crea
+  # previews por PR. Pasos en docs/DEPLOY.md.
