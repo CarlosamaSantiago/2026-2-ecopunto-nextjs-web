@@ -1,24 +1,21 @@
 import type { PickupItem, PickupQuantity, PickupStatus, TimeSlot, WasteCategory } from "@/types/api";
 
-/**
- * 👤 María José — utilidades puras de recolecciones (sirven en servidor, cliente y tests).
- * Mismas reglas que PickupsService del backend: así el front avisa antes de llamar al API.
- */
+// reglas de las recolecciones, las mismas del backend
 
-/** Cali: "hoy" se calcula en esta zona horaria, no en la del servidor (UTC en Vercel). */
+// zona horaria de cali, para saber que dia es hoy
 export const PICKUP_TIME_ZONE = "America/Bogota";
 
-/** Se puede agendar desde hoy hasta hoy + 14 días (igual que el backend). */
+// se puede agendar de hoy hasta 14 dias despues
 export const MAX_DAYS_AHEAD = 14;
 
-/** Tarifa fija de la recolección a domicilio (pitch: $10.000). */
+// tarifa fija de la recoleccion
 export const PICKUP_FEE_COP = 10_000;
 
 export const TIME_SLOTS: TimeSlot[] = ["08:00-10:00", "10:00-12:00", "14:00-16:00", "16:00-18:00"];
 
 export const QUANTITIES: PickupQuantity[] = ["ONE_BAG", "TWO_THREE_BAGS", "MORE_THAN_THREE"];
 
-/** Los 4 pasos del seguimiento (Figma 14 Seguimiento 1–4). CANCELLED va aparte. */
+// los 4 pasos normales, cancelada va aparte
 export const PICKUP_STEPS: Exclude<PickupStatus, "CANCELLED">[] = [
   "SCHEDULED",
   "ON_THE_WAY",
@@ -26,7 +23,7 @@ export const PICKUP_STEPS: Exclude<PickupStatus, "CANCELLED">[] = [
   "DELIVERED",
 ];
 
-/** Copia de PICKUP_TRANSITIONS del backend (pickups/enums/pickup.enums.ts). */
+// a que estados se puede pasar desde cada estado
 export const PICKUP_TRANSITIONS: Record<PickupStatus, PickupStatus[]> = {
   SCHEDULED: ["ON_THE_WAY", "CANCELLED"],
   ON_THE_WAY: ["PICKED_UP", "CANCELLED"],
@@ -35,20 +32,28 @@ export const PICKUP_TRANSITIONS: Record<PickupStatus, PickupStatus[]> = {
   CANCELLED: [],
 };
 
-export const canTransition = (from: PickupStatus, to: PickupStatus) => PICKUP_TRANSITIONS[from].includes(to);
-
-/** Siguiente estado "hacia adelante" (el botón del operador). null si ya terminó. */
-export function nextStatus(status: PickupStatus): PickupStatus | null {
-  return PICKUP_TRANSITIONS[status].find((s) => s !== "CANCELLED") ?? null;
+// true si se puede pasar de un estado a otro
+export function canTransition(from: PickupStatus, to: PickupStatus) {
+  return PICKUP_TRANSITIONS[from].includes(to);
 }
 
-export const isCancellable = (status: PickupStatus) => canTransition(status, "CANCELLED");
+// el siguiente paso hacia adelante (boton del operador), null si ya termino
+export function nextStatus(status: PickupStatus): PickupStatus | null {
+  const next = PICKUP_TRANSITIONS[status].find((s) => s !== "CANCELLED");
+  return next ?? null;
+}
 
-export const isFinished = (status: PickupStatus) => PICKUP_TRANSITIONS[status].length === 0;
+// solo se cancela si esta agendada o en camino
+export function isCancellable(status: PickupStatus) {
+  return canTransition(status, "CANCELLED");
+}
 
-// ---------- Fechas (YYYY-MM-DD, siempre en hora de Cali) ----------
+// entregada o cancelada ya no cambian
+export function isFinished(status: PickupStatus) {
+  return PICKUP_TRANSITIONS[status].length === 0;
+}
 
-/** Fecha de hoy en Cali como YYYY-MM-DD. */
+// fecha de hoy en cali como "2026-12-01"
 export function todayInCali(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: PICKUP_TIME_ZONE,
@@ -58,58 +63,74 @@ export function todayInCali(now = new Date()): string {
   }).format(now);
 }
 
-/** Suma días a una fecha YYYY-MM-DD (cruza meses y años). */
+// suma dias a una fecha "2026-12-01"
 export function addDays(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-/** ¿La fecha está entre hoy y hoy + 14 días? Comparar strings ISO funciona porque están ordenados. */
+// true si la fecha esta entre hoy y hoy + 14
 export function isSchedulableDate(date: string, now = new Date()): boolean {
   const today = todayInCali(now);
-  return date >= today && date <= addDays(today, MAX_DAYS_AHEAD);
+  const last = addDays(today, MAX_DAYS_AHEAD);
+  // las fechas "aaaa-mm-dd" se pueden comparar como texto
+  return date >= today && date <= last;
 }
 
-/** Días que se pueden elegir en el paso 2: hoy, mañana... hasta 14 días. */
+// lista de dias que se muestran en el paso 2
 export function schedulableDays(now = new Date()): string[] {
   const today = todayInCali(now);
-  return Array.from({ length: MAX_DAYS_AHEAD + 1 }, (_, i) => addDays(today, i));
+  const days: string[] = [];
+  for (let i = 0; i <= MAX_DAYS_AHEAD; i++) {
+    days.push(addDays(today, i));
+  }
+  return days;
 }
 
-/** "2026-12-01" → { weekday: "mar", day: "1", month: "dic" } para los chips del calendario. */
+// partes del chip del dia: "mar", "1", "dic"
 export function dayChipParts(date: string) {
   const d = new Date(`${date}T12:00:00Z`);
-  const fmt = (o: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("es-CO", { ...o, timeZone: "UTC" }).format(d).replace(".", "");
-  return { weekday: fmt({ weekday: "short" }), day: fmt({ day: "numeric" }), month: fmt({ month: "short" }) };
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("es-CO", { ...options, timeZone: "UTC" }).format(d).replace(".", "");
+  return {
+    weekday: format({ weekday: "short" }),
+    day: format({ day: "numeric" }),
+    month: format({ month: "short" }),
+  };
 }
 
-// ---------- EcoPuntos ----------
-
-/** EcoPuntos que dará la recolección: suma del pointsReward de cada categoría elegida. */
+// ecopuntos que va a dar la recoleccion segun las categorias elegidas
 export function estimatePoints(
   categoryIds: string[],
   categories: Pick<WasteCategory, "id" | "pointsReward">[],
 ) {
-  return categoryIds.reduce((sum, id) => sum + (categories.find((c) => c.id === id)?.pointsReward ?? 0), 0);
+  let total = 0;
+  for (const id of categoryIds) {
+    const category = categories.find((c) => c.id === id);
+    total += category?.pointsReward ?? 0;
+  }
+  return total;
 }
 
-/** Lo mismo pero desde los items de una recolección ya creada. */
-export const pickupPoints = (items: PickupItem[]) =>
-  items.reduce((sum, item) => sum + item.category.pointsReward, 0);
-
-// ---------- Seguimiento ----------
+// lo mismo pero con una recoleccion ya creada
+export function pickupPoints(items: PickupItem[]) {
+  let total = 0;
+  for (const item of items) {
+    total += item.category.pointsReward;
+  }
+  return total;
+}
 
 export const PICKUP_STATUSES: PickupStatus[] = [...PICKUP_STEPS, "CANCELLED"];
 
-/** Lee ?status= de la URL: solo acepta estados reales (si no, undefined = todas). */
+// lee ?status= de la url, si no es un estado valido devuelve undefined (todas)
 export function parseStatus(value: string | string[] | undefined): PickupStatus | undefined {
-  const v = Array.isArray(value) ? value[0] : value;
-  return PICKUP_STATUSES.find((s) => s === v);
+  const text = Array.isArray(value) ? value[0] : value;
+  return PICKUP_STATUSES.find((s) => s === text);
 }
 
-/** Texto de cada paso de la línea de tiempo (Figma 14 Seguimiento 1–4). */
+// texto debajo de cada paso de la linea de tiempo
 export const STEP_DESCRIPTION: Record<PickupStatus, string> = {
   SCHEDULED: "Recibimos tu solicitud",
   ON_THE_WAY: "El reciclador va hacia tu casa",
@@ -118,12 +139,13 @@ export const STEP_DESCRIPTION: Record<PickupStatus, string> = {
   CANCELLED: "La recolección fue cancelada",
 };
 
-/** "29 de nov, 3:45 p. m." en hora de Cali (para el historial). */
-export const formatDateTime = (iso: string) =>
-  new Intl.DateTimeFormat("es-CO", {
+// "29 de nov, 3:45 p. m." en hora de cali
+export function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat("es-CO", {
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
     timeZone: PICKUP_TIME_ZONE,
   }).format(new Date(iso));
+}
