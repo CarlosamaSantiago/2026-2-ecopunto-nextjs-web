@@ -69,4 +69,29 @@ test.describe("con backend @backend", () => {
     await page.getByRole("button", { name: "Iniciar sesión" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
   });
+
+  test("si el API ya no acepta el token, se cierra la sesión y vuelve al login", async ({
+    page,
+    request,
+    context,
+  }) => {
+    const api = process.env.API_URL ?? "http://localhost:4000/api";
+    const email = `sesion${Date.now()}@test.co`;
+    const reg = await request.post(`${api}/auth/register`, {
+      data: { fullName: "Prueba Sesión", email, password: "Abc12345" },
+    });
+    const { token } = await reg.json();
+    await context.addCookies([{ name: "token", value: token, url: "http://localhost:3000" }]);
+
+    await page.goto("/perfil");
+    await expect(page.getByText(email)).toBeVisible();
+
+    // Logout desde "otro dispositivo": el token de esta cookie deja de servir en el API
+    await request.post(`${api}/auth/logout`, { headers: { Authorization: `Bearer ${token}` } });
+
+    await page.goto("/perfil");
+    await expect(page).toHaveURL(/\/login\?motivo=sesion/);
+    await expect(page.getByText("Tu sesión expiró. Inicia sesión de nuevo.")).toBeVisible();
+    expect((await context.cookies()).find((c) => c.name === "token")).toBeUndefined();
+  });
 });
