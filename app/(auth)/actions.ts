@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import * as authApi from "@/lib/api/auth";
 import { toUserMessage } from "@/lib/api/client";
@@ -9,11 +8,9 @@ import type { Role } from "@/types/api";
 import { createSession, deleteSession } from "@/lib/session";
 import { canAccess, HOME_PATH } from "@/lib/routes";
 import { safeRedirectPath } from "@/lib/utils";
-import { fieldErrors, loginSchema, registerSchema, twoFactorSchema } from "@/lib/validation/auth.schema";
+import { fieldErrors, loginSchema, registerSchema } from "@/lib/validation/auth.schema";
 
 /** 👤 Santiago — Server Actions de autenticación */
-
-const TFA_COOKIE = "tfa_token"; // token temporal entre login y código 2FA
 
 /** A dónde mandar al usuario después de loguearse: ?from si puede entrar, si no /inicio. */
 function destination(from: FormDataEntryValue | null, roles: Role[]) {
@@ -30,16 +27,11 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   try {
     const res = await authApi.login(parsed.data.email, parsed.data.password);
 
-    if (res.requiresTwoFactor && res.tempToken) {
-      (await cookies()).set(TFA_COOKIE, res.tempToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 300,
-      });
-      redirect(`/login/2fa?from=${encodeURIComponent(safeRedirectPath(formData.get("from"), HOME_PATH))}`);
+    // La web no maneja verificación en dos pasos: si el API la pide, no hay token.
+    if (res.requiresTwoFactor || !res.token) {
+      return { message: "Esta cuenta usa verificación en dos pasos y no se puede usar en la web.", values };
     }
-    await createSession(res.token!);
+    await createSession(res.token);
     roles = res.user?.roles ?? [];
   } catch (error) {
     // redirect() lanza un error especial de Next: hay que dejarlo pasar.
@@ -66,28 +58,6 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   }
 
   redirect("/inicio");
-}
-
-/** Segundo paso del login: valida el código TOTP con el tempToken guardado en la cookie. */
-export async function verifyTwoFactorAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = twoFactorSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
-
-  const store = await cookies();
-  const tempToken = store.get(TFA_COOKIE)?.value;
-  if (!tempToken) return { message: "Tu sesión de verificación expiró. Inicia sesión de nuevo." };
-
-  let roles: Role[] = [];
-  try {
-    const res = await authApi.verifyTwoFactor(tempToken, parsed.data.code);
-    await createSession(res.token!);
-    store.delete(TFA_COOKIE);
-    roles = res.user?.roles ?? [];
-  } catch (error) {
-    return { message: toUserMessage(error) };
-  }
-
-  redirect(destination(formData.get("from"), roles));
 }
 
 export async function logoutAction() {

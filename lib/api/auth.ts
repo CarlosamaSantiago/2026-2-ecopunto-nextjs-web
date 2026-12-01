@@ -14,11 +14,6 @@ export async function register(input: { fullName: string; email: string; passwor
   return data;
 }
 
-export async function verifyTwoFactor(tempToken: string, code: string) {
-  const { data } = await http.post<AuthResponse>("/auth/2fa/verify", { tempToken, code });
-  return data;
-}
-
 export async function getMe() {
   const { data } = await http.get<User>("/auth/me", { headers: await authHeaders() });
   return data;
