@@ -35,17 +35,19 @@ test.describe("sin backend", () => {
 });
 
 test.describe("con backend @backend", () => {
+  // usa a sara y no a camila: cerrar sesion invalida todos los tokens del usuario
+  // y tumbaria a las otras pruebas que corren en paralelo con camila
   test("login → inicio → perfil → cerrar sesión", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("Correo").fill("camila@ecopunto.co");
+    await page.getByLabel("Correo").fill("sara.quintero@correo.co");
     await page.getByLabel("Contraseña").fill("Ecopunto123");
     await page.getByRole("button", { name: "Iniciar sesión" }).click();
 
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("heading", { name: "Hola, Camila" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hola, Sara" })).toBeVisible();
 
     await page.getByRole("link", { name: "Perfil" }).click();
-    await expect(page.getByText("camila@ecopunto.co")).toBeVisible();
+    await expect(page.getByText("sara.quintero@correo.co")).toBeVisible();
     // UI por rol: un citizen no ve el panel admin
     await expect(page.getByText("Panel de administración")).toHaveCount(0);
 
