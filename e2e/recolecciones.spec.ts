@@ -1,10 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/**
- * 👤 María José — E2E de "Mis recolecciones" y el seguimiento.
- * El seed deja a Camila con una recolección Entregada y otra Agendada. Para no
- * pisar a otros tests, reagendar y cancelar se prueban sobre una recolección nueva.
- */
+// e2e de mis recolecciones y el seguimiento
+// reagendar y cancelar se prueban con una recoleccion nueva para no danar las del seed
 
 async function login(page: Page, email: string) {
   await page.goto("/login");

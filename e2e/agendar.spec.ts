@@ -1,9 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/**
- * 👤 María José — E2E del flujo "Agendar recolección" (paso 1 → paso 2 → seguimiento).
- * Necesitan el API REST en :4000 con el seed (POST /api/seed): por eso @backend.
- */
+// e2e de agendar: paso 1, paso 2 y seguimiento
+// necesitan el api prendido con el seed (por eso @backend)
 
 async function login(page: Page, email: string) {
   await page.goto("/login");

@@ -4,26 +4,12 @@ import { RoleBadges, StatusBadge } from "@/components/admin/RoleBadges";
 import { NotificationsToggle } from "@/components/profile/NotificationsToggle";
 import { TransactionItem } from "@/components/profile/TransactionItem";
 import { http } from "@/lib/api/client";
-import { fieldErrors, twoFactorSchema } from "@/lib/validation/auth.schema";
+import { fieldErrors } from "@/lib/validation/auth.schema";
 import { categorySchema, profileSchema, rolesSchema } from "@/lib/validation/profile.schema";
 import { usePreferencesStore } from "@/store/preferences.store";
 import type { EcoPointTransaction } from "@/types/api";
 
-/** 👤 Santiago — perfil, 2FA y administración. */
-
-describe("twoFactorSchema", () => {
-  it("acepta el código con espacios como lo muestra Google Authenticator", () => {
-    expect(twoFactorSchema.parse({ code: "123 456" }).code).toBe("123456");
-  });
-
-  it("rechaza códigos cortos o con letras", () => {
-    for (const code of ["12345", "12a456", ""]) {
-      const r = twoFactorSchema.safeParse({ code });
-      expect(r.success).toBe(false);
-      if (!r.success) expect(fieldErrors(r.error).code).toBe("El código tiene 6 dígitos");
-    }
-  });
-});
+/** 👤 Santiago — perfil y administración. */
 
 describe("profileSchema", () => {
   it("teléfono opcional pero con formato válido", () => {

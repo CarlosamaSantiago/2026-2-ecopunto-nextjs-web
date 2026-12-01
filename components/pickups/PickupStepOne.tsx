@@ -11,17 +11,17 @@ import type { WasteCategory } from "@/types/api";
 import { CategoryIcon } from "./CategoryIcon";
 import { useHydrated } from "./useHydrated";
 
-/**
- * 👤 María José — Paso 1 de "Agendar recolección" (Figma 05 Pilas / 06 Electrónicos / 07 Aceite).
- * Qué entrega y cuánto. Todo se guarda en usePickupDraftStore (Zustand + sessionStorage),
- * así el paso 2 lo lee aunque el usuario recargue la página.
- */
+// paso 1: elegir residuos y cantidad, se guarda en el store del borrador
 export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
+  // espera a que cargue el navegador porque el borrador esta en sessionStorage
   const hydrated = useHydrated();
+
+  // lo que hay en el borrador y las funciones para cambiarlo
   const items = usePickupDraftStore((s) => s.items);
   const toggleCategory = usePickupDraftStore((s) => s.toggleCategory);
   const setQuantity = usePickupDraftStore((s) => s.setQuantity);
 
+  // mientras carga muestra cajas grises
   if (!hydrated) {
     return (
       <div className="flex flex-col gap-3">
@@ -32,12 +32,15 @@ export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
     );
   }
 
+  // ids elegidos, cantidad y puntos que va a ganar
   const selectedIds = items.map((i) => i.categoryId);
   const quantity = items[0]?.quantity;
   const points = estimatePoints(selectedIds, categories);
+  const hasItems = items.length > 0;
 
   return (
     <div className="flex flex-col gap-6">
+      {/* tarjetas de categorias, al tocar se marca o desmarca */}
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-lg font-semibold">¿Qué vas a entregar?</legend>
         {categories.map((c) => {
@@ -64,6 +67,7 @@ export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
         })}
       </fieldset>
 
+      {/* cantidad, se habilita cuando hay al menos un residuo */}
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-lg font-semibold">Cantidad aproximada</legend>
         <div className="flex flex-wrap gap-2">
@@ -71,7 +75,7 @@ export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
             <Chip
               key={q}
               selected={quantity === q}
-              disabled={items.length === 0}
+              disabled={!hasItems}
               onClick={() => setQuantity(q)}
               className="disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -79,9 +83,10 @@ export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
             </Chip>
           ))}
         </div>
-        {items.length === 0 && <p className="text-ink-500 text-sm">Primero elige al menos un residuo.</p>}
+        {!hasItems && <p className="text-ink-500 text-sm">Primero elige al menos un residuo.</p>}
       </fieldset>
 
+      {/* aviso de puntos */}
       {points > 0 && (
         <div className="bg-brand-50 text-brand-700 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold">
           <Leaf className="size-5" aria-hidden />
@@ -89,7 +94,8 @@ export function PickupStepOne({ categories }: { categories: WasteCategory[] }) {
         </div>
       )}
 
-      {items.length > 0 ? (
+      {/* continuar solo si eligio algo */}
+      {hasItems ? (
         <ButtonLink
           href="/agendar/fecha"
           size="lg"

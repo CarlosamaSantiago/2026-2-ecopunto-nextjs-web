@@ -6,7 +6,7 @@ import { StatusFilter } from "@/components/pickups/StatusFilter";
 import { parseStatus } from "@/lib/pickups";
 import type { Pickup, PickupStatusLog, WasteCategory } from "@/types/api";
 
-/** 👤 María José — seguimiento y lista de recolecciones. */
+// pruebas de la lista y el seguimiento de recolecciones
 
 const pilas: WasteCategory = {
   id: "c1",

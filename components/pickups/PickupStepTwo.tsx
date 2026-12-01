@@ -14,16 +14,12 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useActionToast } from "@/components/ui/useActionToast";
 import { initialFormState } from "@/lib/form-state";
 import { dayChipParts, estimatePoints, PICKUP_FEE_COP, schedulableDays, TIME_SLOTS } from "@/lib/pickups";
-import { cn, formatCOP, formatPoints, QUANTITY_LABEL, TIME_SLOT_LABEL } from "@/lib/utils";
+import { formatCOP, formatPoints, QUANTITY_LABEL, TIME_SLOT_LABEL } from "@/lib/utils";
 import { usePickupDraftStore } from "@/store/pickup-draft.store";
 import type { Address, TimeSlot, WasteCategory } from "@/types/api";
 import { useHydrated } from "./useHydrated";
 
-/**
- * 👤 María José — Paso 2 (Figma 08 Fecha y dirección + 08c Confirmando).
- * Día, franja y dirección se guardan en el borrador al elegirlos; el submit va a una
- * Server Action. Si sale bien: reset() del borrador y vamos al seguimiento.
- */
+// paso 2: dia, franja, direccion y notas. al confirmar llama la server action
 export function PickupStepTwo({
   categories,
   addresses,
@@ -33,20 +29,28 @@ export function PickupStepTwo({
 }) {
   const hydrated = useHydrated();
   const router = useRouter();
+  // borrador que viene del paso 1
   const draft = usePickupDraftStore();
+  // conecta el formulario con la server action
   const [state, action] = useActionState(createPickupAction, initialFormState);
+  // muestra el toast de exito o error
   useActionToast(state);
 
+  // si se creo, la action devuelve el id
   const pickupId = state.ok ? state.values?.pickupId : undefined;
   const reset = draft.reset;
+
+  // cuando ya se creo: limpia el borrador y va al seguimiento
   useEffect(() => {
     if (!pickupId) return;
-    reset(); // gestión del estado: el borrador ya no sirve
+    reset();
     router.replace(`/recolecciones/${pickupId}?agendada=1`);
   }, [pickupId, reset, router]);
 
+  // mientras carga el navegador
   if (!hydrated) return <Skeleton className="h-96" />;
 
+  // si llego aqui sin elegir nada en el paso 1
   if (draft.items.length === 0 && !pickupId) {
     return (
       <EmptyState
@@ -61,23 +65,29 @@ export function PickupStepTwo({
     );
   }
 
+  // si no ha elegido direccion se usa la predeterminada
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
   const addressId = draft.addressId ?? defaultAddress?.id ?? null;
+
+  // dias que se pueden elegir (hoy a +14)
   const days = schedulableDays();
-  const selectedCategories = categories.filter((c) => draft.items.some((i) => i.categoryId === c.id));
-  const points = estimatePoints(
-    draft.items.map((i) => i.categoryId),
-    categories,
-  );
+
+  // datos para el resumen
+  const selectedIds = draft.items.map((i) => i.categoryId);
+  const selectedCategories = categories.filter((c) => selectedIds.includes(c.id));
+  const points = estimatePoints(selectedIds, categories);
   const quantity = draft.items[0]?.quantity;
 
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
+      {/* pantalla de "confirmando" mientras se envia */}
       <ConfirmingOverlay />
+      {/* error general del api */}
       <FormError message={state.ok ? undefined : state.message} />
+      {/* los items del paso 1 viajan como texto json */}
       <input type="hidden" name="items" value={JSON.stringify(draft.items)} />
 
-      {/* min-w-0: un fieldset por defecto no se encoge y la fila de días ensancharía la página */}
+      {/* dias en fila horizontal (min-w-0 evita que la fila ensanche la pagina) */}
       <fieldset className="min-w-0">
         <legend className="mb-3 text-lg font-semibold">¿Qué día?</legend>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
@@ -106,6 +116,7 @@ export function PickupStepTwo({
         <FieldError message={state.errors?.scheduledDate} />
       </fieldset>
 
+      {/* franjas horarias */}
       <fieldset>
         <legend className="mb-3 text-lg font-semibold">¿En qué franja?</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -128,6 +139,7 @@ export function PickupStepTwo({
         <FieldError message={state.errors?.timeSlot} />
       </fieldset>
 
+      {/* direcciones del usuario, si no tiene lo manda a crear una */}
       <fieldset>
         <legend className="mb-3 text-lg font-semibold">¿Dónde la recogemos?</legend>
         {addresses.length === 0 ? (
@@ -170,6 +182,7 @@ export function PickupStepTwo({
         <FieldError message={state.errors?.addressId} />
       </fieldset>
 
+      {/* notas opcionales */}
       <TextAreaField
         label="Indicaciones para el reciclador (opcional)"
         name="notes"
@@ -180,6 +193,7 @@ export function PickupStepTwo({
         error={state.errors?.notes}
       />
 
+      {/* resumen: que entrega, tarifa y puntos */}
       <Card className="flex flex-col gap-2 text-sm">
         <h2 className="text-base font-semibold">Resumen</h2>
         <p>
@@ -204,6 +218,7 @@ export function PickupStepTwo({
   );
 }
 
+// error debajo de cada grupo de opciones
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
@@ -213,14 +228,15 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-/** Figma 08c "Confirmando": se muestra mientras la Server Action está en curso. */
+// pantalla completa de "confirmando" mientras la action esta corriendo
 function ConfirmingOverlay() {
+  // pending es true mientras se envia el formulario
   const { pending } = useFormStatus();
   if (!pending) return null;
   return (
     <div
       role="status"
-      className={cn("bg-cream/90 fixed inset-0 z-[2000] flex flex-col items-center justify-center gap-4")}
+      className="bg-cream/90 fixed inset-0 z-[2000] flex flex-col items-center justify-center gap-4"
     >
       <Spinner className="text-brand-700 size-10 border-4" />
       <p className="font-serif text-xl font-bold">Confirmando tu recolección…</p>

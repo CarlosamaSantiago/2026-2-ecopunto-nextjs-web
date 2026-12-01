@@ -11,17 +11,25 @@ import { orNotFound } from "@/lib/api/not-found";
 import { pickupPoints } from "@/lib/pickups";
 import { requireUser } from "@/lib/session";
 import { formatCOP, formatDate, formatPoints, QUANTITY_LABEL, TIME_SLOT_LABEL } from "@/lib/utils";
+import type { PickupStatus } from "@/types/api";
 
 export const metadata: Metadata = { title: "Seguimiento" };
 
-/** 👤 María José — Figma: 09 Recolección agendada + 14 Seguimiento · 1 Agendada / 2 En camino / 3 Recogida / 4 Entregada */
+// seguimiento de una recoleccion: linea de tiempo, detalles y botones
 export default async function Page({ params, searchParams }: PageProps<"/recolecciones/[id]">) {
   const user = await requireUser();
+
+  // id de la url y ?agendada=1 si viene de confirmar
   const { id } = await params;
   const { agendada } = await searchParams;
-  // 404 del backend (no existe o no es mía) → página not-found de Next.
+
+  // pide la recoleccion, si no existe o no es mia muestra la pagina 404
   const pickup = await orNotFound(getPickup(id));
+
+  // solo el dueno puede reagendar
   const isOwner = pickup.user?.id === user.id;
+
+  // puntos ganados o por ganar
   const points = pickup.status === "DELIVERED" ? pickup.pointsAwarded : pickupPoints(pickup.items);
 
   return (
@@ -32,6 +40,7 @@ export default async function Page({ params, searchParams }: PageProps<"/recolec
         action={<PickupStatusBadge status={pickup.status} />}
       />
 
+      {/* aviso verde si acaba de agendarla */}
       {agendada && pickup.status === "SCHEDULED" && (
         <div role="status" className="bg-brand-700 rounded-card flex items-center gap-3 p-4 text-white">
           <CheckCircle2 className="size-8 shrink-0" aria-hidden />
@@ -42,10 +51,12 @@ export default async function Page({ params, searchParams }: PageProps<"/recolec
         </div>
       )}
 
+      {/* linea de tiempo de los estados */}
       <Card>
         <PickupTimeline status={pickup.status} history={pickup.statusHistory} />
       </Card>
 
+      {/* detalles: fecha, franja, direccion, reciclador, notas */}
       <Card className="flex flex-col gap-3 text-sm">
         <h2 className="text-base font-semibold">Detalles</h2>
         <p className="flex items-center gap-2 capitalize">
@@ -63,6 +74,7 @@ export default async function Page({ params, searchParams }: PageProps<"/recolec
         </p>
         {pickup.notes && <p className="bg-sand rounded-xl px-3 py-2">“{pickup.notes}”</p>}
 
+        {/* categorias con su cantidad */}
         <ul className="border-line flex flex-col gap-2 border-t pt-3">
           {pickup.items.map((item) => (
             <li key={item.id} className="flex items-center gap-3">
@@ -79,15 +91,19 @@ export default async function Page({ params, searchParams }: PageProps<"/recolec
         </div>
         <p className="bg-brand-50 text-brand-700 flex items-center gap-2 rounded-xl px-3 py-2 font-semibold">
           <Leaf className="size-4" aria-hidden />
-          {pickup.status === "DELIVERED"
-            ? `Ganaste +${formatPoints(points)} EcoPuntos`
-            : pickup.status === "CANCELLED"
-              ? "Sin EcoPuntos: la recolección se canceló"
-              : `Ganarás +${formatPoints(points)} EcoPuntos al entregarla`}
+          {pointsMessage(pickup.status, points)}
         </p>
       </Card>
 
+      {/* botones de reagendar y cancelar */}
       <PickupActions pickup={pickup} isOwner={isOwner} />
     </div>
   );
+}
+
+// texto de puntos segun el estado
+function pointsMessage(status: PickupStatus, points: number) {
+  if (status === "DELIVERED") return `Ganaste +${formatPoints(points)} EcoPuntos`;
+  if (status === "CANCELLED") return "Sin EcoPuntos: la recolección se canceló";
+  return `Ganarás +${formatPoints(points)} EcoPuntos al entregarla`;
 }

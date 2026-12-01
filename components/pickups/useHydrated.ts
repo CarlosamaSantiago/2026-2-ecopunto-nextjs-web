@@ -2,13 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 
+// no escucha nada, solo se necesita para el hook
 const subscribe = () => () => {};
 
-/**
- * 👤 María José — false en el servidor y durante la hidratación, true después.
- * El borrador vive en sessionStorage (solo existe en el navegador): si lo pintamos
- * antes de hidratar, el HTML del servidor (vacío) no coincide y React se queja.
- */
+// false en el servidor, true cuando ya cargo en el navegador
+// sirve para no pintar el borrador antes de tiempo (el servidor no tiene sessionStorage)
 export function useHydrated() {
   return useSyncExternalStore(
     subscribe,

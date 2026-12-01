@@ -6,7 +6,7 @@ import { createRewardAction } from "../actions";
 
 export const metadata: Metadata = { title: "Nuevo cupón" };
 
-/** 👤 María José — Panel admin: crear cupón. */
+// admin: crear cupon
 export default async function Page() {
   await requireRole("admin");
   return (

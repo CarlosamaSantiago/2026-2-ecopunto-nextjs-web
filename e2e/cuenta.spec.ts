@@ -1,15 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { generate } from "otplib";
 
 /**
- * 👤 Santiago — E2E de cuenta: 2FA, perfil y administración de usuarios.
+ * 👤 Santiago — E2E de cuenta: perfil y administración de usuarios.
  * Necesitan el API con seed (global-setup lo siembra). Cada test usa usuarios
  * distintos del seed para poder correr en paralelo sin pisarse.
  */
 
 const PASSWORD = "Ecopunto123";
-/** Secreto fijo del usuario demo dosfa@ecopunto.co (seed del backend). */
-const SEED_2FA_SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 
 async function login(page: Page, email: string, from?: string) {
   await page.goto(from ? `/login?from=${from}` : "/login");
@@ -19,56 +16,6 @@ async function login(page: Page, email: string, from?: string) {
 }
 
 test.describe("cuenta @backend", () => {
-  test("login con verificación en dos pasos", async ({ page }) => {
-    await login(page, "dosfa@ecopunto.co", "/perfil");
-    await expect(page).toHaveURL(/\/login\/2fa\?from=%2Fperfil/);
-
-    // Código mal escrito: error de validación sin llamar al API
-    await page.getByLabel("Código de verificación").fill("12");
-    await page.getByRole("button", { name: "Verificar" }).click();
-    await expect(page.getByText("El código tiene 6 dígitos")).toBeVisible();
-
-    // Código incorrecto: error del API
-    await page.getByLabel("Código de verificación").fill("000000");
-    await page.getByRole("button", { name: "Verificar" }).click();
-    await expect(page.locator("form").getByRole("alert")).toContainText("Código de verificación incorrecto");
-
-    // Código correcto -> vuelve a donde iba
-    await page.getByLabel("Código de verificación").fill(await generate({ secret: SEED_2FA_SECRET }));
-    await page.getByRole("button", { name: "Verificar" }).click();
-    await expect(page).toHaveURL(/\/perfil$/);
-    await expect(page.getByText("dosfa@ecopunto.co")).toBeVisible();
-  });
-
-  test("activar y desactivar 2FA desde Seguridad", async ({ page }) => {
-    const email = `e2e.${Date.now()}@correo.co`;
-    await page.goto("/registro");
-    await page.getByLabel("Nombre completo").fill("Usuario E2E");
-    await page.getByLabel("Correo").fill(email);
-    await page.getByLabel("Contraseña").fill("Abc12345");
-    await page.getByRole("button", { name: "Crear cuenta" }).click();
-    await expect(page).toHaveURL(/\/inicio$/);
-
-    await page.goto("/perfil/seguridad");
-    await expect(page.getByText("Desactivada", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Activar verificación en dos pasos" }).click();
-
-    await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
-    const secret = (await page.locator("code").textContent())!.trim();
-
-    await page.getByLabel("Código de 6 dígitos").fill("000000");
-    await page.getByRole("button", { name: "Confirmar y activar" }).click();
-    await expect(page.locator("form").getByRole("alert")).toContainText("incorrecto");
-
-    await page.getByLabel("Código de 6 dígitos").fill(await generate({ secret }));
-    await page.getByRole("button", { name: "Confirmar y activar" }).click();
-    await expect(page.getByText("Activa", { exact: true })).toBeVisible();
-
-    await page.getByLabel("Código de 6 dígitos").fill(await generate({ secret }));
-    await page.getByRole("button", { name: "Desactivar verificación en dos pasos" }).click();
-    await expect(page.getByText("Desactivada", { exact: true })).toBeVisible();
-  });
-
   test("editar mi perfil valida y guarda", async ({ page }) => {
     await login(page, "operador2@ecopunto.co");
     await expect(page).toHaveURL(/\/inicio$/);

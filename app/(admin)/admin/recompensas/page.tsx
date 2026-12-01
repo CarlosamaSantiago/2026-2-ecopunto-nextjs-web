@@ -20,16 +20,22 @@ export const metadata: Metadata = { title: "Recompensas" };
 
 const LIMIT = 5;
 
-/** 👤 María José — Panel admin: cupones (listar, crear, editar, eliminar). */
+// admin: lista de cupones con crear, editar y eliminar
 export default async function Page({ searchParams }: PageProps<"/admin/recompensas">) {
   await requireRole("admin");
   const sp = await searchParams;
-  const flash = sp.creado ? "Cupón creado" : sp.eliminado ? "Cupón eliminado" : undefined;
 
+  // aviso que llega en la url despues de crear o eliminar
+  let flash: string | undefined;
+  if (sp.creado) flash = "Cupón creado";
+  if (sp.eliminado) flash = "Cupón eliminado";
+
+  // trae todos los cupones y los parte en paginas de 5
   let result;
   let error: string | null = null;
   try {
-    result = paginateArray(await getRewards(), parsePage(sp.page), LIMIT);
+    const rewards = await getRewards();
+    result = paginateArray(rewards, parsePage(sp.page), LIMIT);
   } catch (e) {
     error = toUserMessage(e);
   }

@@ -7,21 +7,23 @@ import { deleteRewardAction } from "@/app/(admin)/admin/recompensas/actions";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-/** 👤 María José — eliminar cupón (soft delete) con <ConfirmDialog>, nunca window.confirm. */
+// boton eliminar cupon con dialogo de confirmacion
 export function RewardDeleteButton({ id, title }: { id: string; title: string }) {
   const [pending, startTransition] = useTransition();
+
+  // si sale bien la action redirige, si llega aqui es porque hubo error
+  const remove = () =>
+    startTransition(async () => {
+      const res = await deleteRewardAction(id);
+      if (res?.message) toast.error(res.message);
+    });
+
   return (
     <ConfirmDialog
       title={`¿Eliminar "${title}"?`}
       description="Deja de aparecer en el catálogo. Los canjes que ya se hicieron se conservan."
       confirmLabel="Sí, eliminar"
-      onConfirm={() =>
-        startTransition(async () => {
-          // Si sale bien la acción redirige; aquí solo llega si hubo error.
-          const res = await deleteRewardAction(id);
-          if (res?.message) toast.error(res.message);
-        })
-      }
+      onConfirm={remove}
       trigger={(open) => (
         <Button
           variant="danger"

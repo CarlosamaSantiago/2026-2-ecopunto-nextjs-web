@@ -6,22 +6,21 @@ import { toUserMessage } from "@/lib/api/client";
 import type { FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
 
-/**
- * 👤 María José — canjear un cupón (POST /rewards/:id/redeem).
- * El backend lo hace en UNA transacción: valida stock y saldo, descuenta y genera el código.
- * Si no alcanza el saldo responde 400 "EcoPuntos insuficientes..." y lo mostramos tal cual.
- */
+// canjear un cupon. el backend revisa stock y saldo, descuenta y crea el codigo
 export async function redeemRewardAction(rewardId: string): Promise<FormState> {
   await requireUser();
   try {
     const redemption = await redeemReward(rewardId);
+    // recarga la pagina con el saldo nuevo
     revalidatePath("/recompensas");
+    // devuelve el codigo para mostrarlo
     return {
       ok: true,
       message: "¡Canje exitoso!",
       values: { code: redemption.code, title: redemption.reward.title, cost: String(redemption.cost) },
     };
   } catch (error) {
+    // ej: ecopuntos insuficientes o agotado
     return { message: toUserMessage(error) };
   }
 }

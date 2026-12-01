@@ -7,7 +7,7 @@ import { TransactionList } from "@/components/rewards/TransactionList";
 import { formatLiters, levelProgress, rewardAvailability } from "@/lib/rewards";
 import type { Reward } from "@/types/api";
 
-/** 👤 María José — recompensas: niveles, disponibilidad y componentes. */
+// pruebas de recompensas: niveles, si se puede canjear y componentes
 
 const redeemRewardAction = vi.fn();
 vi.mock("@/app/(app)/recompensas/actions", () => ({

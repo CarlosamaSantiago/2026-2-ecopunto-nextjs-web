@@ -9,7 +9,7 @@ import { notificationHref, timeAgo } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import type { AppNotification, NotificationType } from "@/types/api";
 
-/** 👤 María José — una fila de la campanita (Figma 19). Al tocarla: se marca leída y navega. */
+// icono segun el tipo de notificacion
 const ICON: Record<NotificationType, typeof Bell> = {
   PICKUP_STATUS: Truck,
   POINTS: Leaf,
@@ -17,18 +17,22 @@ const ICON: Record<NotificationType, typeof Bell> = {
   SYSTEM: Bell,
 };
 
+// una notificacion: al tocarla se marca leida y va a su pantalla
 export function NotificationItem({ notification: n, now }: { notification: AppNotification; now?: Date }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const Icon = ICON[n.type] ?? Bell;
+  // a donde lleva
   const href = notificationHref(n);
 
   const open = () =>
     startTransition(async () => {
+      // si no estaba leida la marca
       if (!n.isRead) {
         const res = await markNotificationReadAction(n.id);
         if (!res.ok) toast.error(res.message ?? "No pudimos marcarla como leída");
       }
+      // y navega si tiene a donde ir
       if (href) router.push(href);
     });
 
@@ -52,6 +56,7 @@ export function NotificationItem({ notification: n, now }: { notification: AppNo
         <span className="text-ink-700 block text-sm">{n.body}</span>
         <span className="text-ink-500 mt-1 block text-xs">{timeAgo(n.createdAt, now)}</span>
       </span>
+      {/* punto naranja si no esta leida */}
       {!n.isRead && <span aria-hidden className="bg-oil mt-2 size-2.5 shrink-0 rounded-full" />}
     </button>
   );

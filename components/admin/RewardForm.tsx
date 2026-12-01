@@ -10,10 +10,7 @@ import { initialFormState, type FormState } from "@/lib/form-state";
 import { REWARD_ICONS } from "@/lib/rewards";
 import type { Reward } from "@/types/api";
 
-/**
- * 👤 María José — formulario de cupón (admin: nuevo y editar). Misma receta que el resto:
- * Server Action + Zod + useActionState + useActionToast + error bajo cada campo.
- */
+// nombre en espanol de cada icono para el selector
 const ICON_LABEL: Record<(typeof REWARD_ICONS)[number], string> = {
   gift: "Regalo",
   tag: "Descuento",
@@ -24,6 +21,7 @@ const ICON_LABEL: Record<(typeof REWARD_ICONS)[number], string> = {
   "shopping-bag": "Bolsa",
 };
 
+// formulario de cupon, sirve para crear y para editar
 export function RewardForm({
   action,
   reward,
@@ -35,7 +33,9 @@ export function RewardForm({
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
   useActionToast(state);
+  // valor de un campo: lo que escribio o el valor por defecto
   const v = (k: string, fallback = "") => state.values?.[k] ?? fallback;
+  // icono elegido
   const [icon, setIcon] = useState(v("icon", reward?.icon ?? "gift"));
 
   return (

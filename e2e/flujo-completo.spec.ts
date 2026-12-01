@@ -1,10 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-/**
- * 👤 María José — el corazón de la demo, de punta a punta con los 3 roles:
- * Camila agenda → el admin asigna el operador → el operador avanza los estados →
- * Camila ve el seguimiento, recibe la notificación y gana los EcoPuntos.
- */
+// flujo completo con los 3 roles:
+// camila agenda, el admin asigna, el operador la entrega y camila gana los puntos
 
 async function loginAs(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();

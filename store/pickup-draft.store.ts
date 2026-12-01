@@ -2,13 +2,9 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { PickupQuantity, TimeSlot } from "@/types/api";
 
-/**
- * 👤 María José — Borrador del flujo "Agendar recolección" (2 pasos del Figma).
- * Paso 1 (/agendar):        qué entrega + cantidad
- * Paso 2 (/agendar/fecha):  día, franja, dirección, notas -> Server Action createPickup
- *
- * Se guarda en sessionStorage: si recarga la página entre pasos, no pierde lo elegido.
- */
+// borrador de agendar: paso 1 (que y cuanto) y paso 2 (dia, franja, direccion)
+// se guarda en sessionStorage para no perderlo si se recarga la pagina
+
 export interface PickupDraftItem {
   categoryId: string;
   quantity: PickupQuantity;
@@ -29,22 +25,36 @@ interface PickupDraftState {
   reset: () => void;
 }
 
+// como empieza el borrador
 const initial = { items: [], scheduledDate: null, timeSlot: null, addressId: null, notes: "" };
 
 export const usePickupDraftStore = create<PickupDraftState>()(
   persist(
     (set, get) => ({
       ...initial,
+
+      // si la categoria ya esta la quita, si no la agrega
       toggleCategory: (categoryId) =>
-        set(({ items }) => ({
-          items: items.some((i) => i.categoryId === categoryId)
-            ? items.filter((i) => i.categoryId !== categoryId)
-            : [...items, { categoryId, quantity: items[0]?.quantity ?? "ONE_BAG" }],
-        })),
-      // En el Figma la cantidad es una sola para toda la recolección.
+        set(({ items }) => {
+          const exists = items.some((i) => i.categoryId === categoryId);
+          if (exists) {
+            return { items: items.filter((i) => i.categoryId !== categoryId) };
+          }
+          // la nueva usa la misma cantidad que las demas
+          const quantity = items[0]?.quantity ?? "ONE_BAG";
+          return { items: [...items, { categoryId, quantity }] };
+        }),
+
+      // la cantidad es una sola para toda la recoleccion
       setQuantity: (quantity) => set(({ items }) => ({ items: items.map((i) => ({ ...i, quantity })) })),
+
+      // guarda dia, franja, direccion o notas
       setSchedule: (data) => set(data),
+
+      // el paso 1 sirve si hay al menos una categoria
       isStepOneValid: () => get().items.length > 0,
+
+      // limpia todo al confirmar
       reset: () => set(initial),
     }),
     { name: "ecopunto-pickup-draft", storage: createJSONStorage(() => sessionStorage) },

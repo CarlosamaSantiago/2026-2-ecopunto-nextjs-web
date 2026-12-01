@@ -13,20 +13,29 @@ import { isCancellable, nextStatus, pickupPoints } from "@/lib/pickups";
 import { formatDate, formatPoints, PICKUP_STATUS_LABEL, QUANTITY_LABEL, TIME_SLOT_LABEL } from "@/lib/utils";
 import type { Pickup, PickupStatus } from "@/types/api";
 
-/**
- * 👤 María José — tarjeta del panel del operador: datos para ir a recoger y el botón
- * del siguiente estado. "Entregada" pide confirmación porque da EcoPuntos.
- */
+// tarjeta del operador: datos para ir a recoger y boton del siguiente estado
 export function OperatorPickupCard({ pickup }: { pickup: Pickup }) {
   const [pending, startTransition] = useTransition();
+  // siguiente estado (null si ya termino)
   const next = nextStatus(pickup.status);
+  // puntos que gana el ciudadano al entregar
   const points = pickupPoints(pickup.items);
+  // se puede cancelar si esta agendada o en camino
+  const canCancel = isCancellable(pickup.status);
+  // "pilas · 1 bolsa  |  aceite · 1 bolsa"
+  const itemsText = pickup.items
+    .map((i) => `${i.category.name} · ${QUANTITY_LABEL[i.quantity]}`)
+    .join("  |  ");
 
+  // llama la action para cambiar el estado y muestra el toast
   const move = (to: PickupStatus) =>
     startTransition(async () => {
       const res = await changePickupStatusAction(pickup.id, pickup.status, to);
-      if (res.ok) toast.success(res.message);
-      else toast.error(res.message ?? "No pudimos actualizar la recolección");
+      if (res.ok) {
+        toast.success(res.message);
+      } else {
+        toast.error(res.message ?? "No pudimos actualizar la recolección");
+      }
     });
 
   return (
@@ -54,12 +63,12 @@ export function OperatorPickupCard({ pickup }: { pickup: Pickup }) {
         )}
       </div>
       <p className="text-brand-700 text-xs font-semibold">+{formatPoints(points)} EcoPuntos al entregar</p>
-      <p className="text-ink-700 text-sm">
-        {pickup.items.map((i) => `${i.category.name} · ${QUANTITY_LABEL[i.quantity]}`).join("  |  ")}
-      </p>
+      <p className="text-ink-700 text-sm">{itemsText}</p>
 
-      {(next || isCancellable(pickup.status)) && (
+      {/* botones: siguiente estado y cancelar */}
+      {(next || canCancel) && (
         <div className="flex flex-wrap gap-2">
+          {/* entregada pide confirmacion porque da puntos */}
           {next === "DELIVERED" ? (
             <ConfirmDialog
               title="¿Marcar como entregada?"
@@ -83,7 +92,7 @@ export function OperatorPickupCard({ pickup }: { pickup: Pickup }) {
               </Button>
             )
           )}
-          {isCancellable(pickup.status) && (
+          {canCancel && (
             <ConfirmDialog
               title="¿Cancelar la recolección?"
               description="Le avisaremos al ciudadano que no se hará."
