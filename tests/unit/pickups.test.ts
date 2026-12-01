@@ -16,7 +16,7 @@ import {
   reschedulePickupSchema,
 } from "@/lib/validation/pickups.schema";
 
-/** 👤 María José — lógica pura de recolecciones y validación con Zod. */
+// pruebas de las reglas de recolecciones y las validaciones
 
 const UUID = "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90";
 const UUID2 = "4a2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b91";

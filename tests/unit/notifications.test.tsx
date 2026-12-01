@@ -5,7 +5,7 @@ import { BellLink } from "@/components/notifications/NotificationBell";
 import { notificationHref, timeAgo } from "@/lib/notifications";
 import type { AppNotification } from "@/types/api";
 
-/** 👤 María José — campanita: links, tiempo relativo y marcar como leída. */
+// pruebas de notificaciones: a donde llevan, "hace x tiempo" y marcar leida
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
