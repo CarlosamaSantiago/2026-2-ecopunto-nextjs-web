@@ -8,14 +8,18 @@ import { requireRole } from "@/lib/session";
 import { fieldErrors } from "@/lib/validation/auth.schema";
 import { assignOperatorSchema } from "@/lib/validation/pickups.schema";
 
-/** 👤 María José — el admin asigna el reciclador de una recolección. */
+// el admin le asigna un operador a una recoleccion
 export async function assignOperatorAction(
   pickupId: string,
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   await requireRole("admin");
+
+  // operador elegido en el select
   const values = { operatorId: String(formData.get("operatorId") ?? "") };
+
+  // valida que haya elegido uno
   const parsed = assignOperatorSchema.safeParse(values);
   if (!parsed.success) {
     const errors = fieldErrors(parsed.error);
@@ -24,11 +28,12 @@ export async function assignOperatorAction(
 
   try {
     const pickup = await assignPickupOperator(pickupId, parsed.data.operatorId);
+    // refresca el panel admin y el del operador
     revalidatePath("/admin/recolecciones");
     revalidatePath("/operador");
     return { ok: true, message: `Asignada a ${pickup.operator?.fullName ?? "el operador"}`, values };
   } catch (error) {
-    // Ej.: 400 "El usuario no tiene rol operator" / "No se puede asignar operador a una recolección finalizada"
+    // ej: el usuario no es operador o la recoleccion ya termino
     return { message: toUserMessage(error), values };
   }
 }

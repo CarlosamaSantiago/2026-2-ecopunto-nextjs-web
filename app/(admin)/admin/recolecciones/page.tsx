@@ -18,20 +18,25 @@ import { formatDate, QUANTITY_LABEL, TIME_SLOT_LABEL } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Recolecciones" };
 
-/** 👤 María José — Panel admin: todas las recolecciones, filtro por estado y asignar operador. */
+// admin: todas las recolecciones con filtro y asignar operador
 export default async function Page({ searchParams }: PageProps<"/admin/recolecciones">) {
   await requireRole("admin");
+
+  // filtro y pagina de la url
   const sp = await searchParams;
   const status = parseStatus(sp.status);
   const page = parsePage(sp.page);
 
   let data;
   try {
+    // trae las recolecciones (al admin le llegan todas) y los operadores
     const [pickups, operators] = await Promise.all([
-      getPickups({ status, page, limit: 10 }), // admin: el backend devuelve todas
+      getPickups({ status, page, limit: 10 }),
       getUsers({ role: "operator", limit: 100 }),
     ]);
-    data = { pickups, operators: operators.data.filter((o) => o.isActive) };
+    // solo los operadores activos se pueden asignar
+    const activeOperators = operators.data.filter((o) => o.isActive);
+    data = { pickups, operators: activeOperators };
   } catch (error) {
     return (
       <>

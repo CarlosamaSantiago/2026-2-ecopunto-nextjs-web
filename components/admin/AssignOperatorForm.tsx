@@ -7,7 +7,7 @@ import { useActionToast } from "@/components/ui/useActionToast";
 import { initialFormState } from "@/lib/form-state";
 import type { User } from "@/types/api";
 
-/** 👤 María José — select de operadores + botón Asignar, en cada fila del panel admin. */
+// select de operadores y boton asignar, va en cada fila del admin
 export function AssignOperatorForm({
   pickupId,
   operators,
@@ -17,8 +17,11 @@ export function AssignOperatorForm({
   operators: Pick<User, "id" | "fullName">[];
   currentOperatorId?: string;
 }) {
-  const [state, action] = useActionState(assignOperatorAction.bind(null, pickupId), initialFormState);
+  // le pasamos el id de la recoleccion a la action
+  const assignThis = assignOperatorAction.bind(null, pickupId);
+  const [state, action] = useActionState(assignThis, initialFormState);
   useActionToast(state);
+  // id unico para conectar el label con el select
   const selectId = `operator-${pickupId}`;
 
   return (
