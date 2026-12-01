@@ -8,14 +8,14 @@ import { requireUser } from "@/lib/session";
 import { fieldErrors } from "@/lib/validation/auth.schema";
 import { createPickupSchema, pickupFormDataToInput } from "@/lib/validation/pickups.schema";
 
-/**
- * 👤 María José — Server Action del paso 2: valida con Zod y llama POST /pickups.
- * Corre en el servidor: el JWT sale de la cookie httpOnly, nunca pasa por el navegador.
- */
+// se ejecuta al confirmar el paso 2: valida y crea la recoleccion en el api
 export async function createPickupAction(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
+
+  // pasa el formulario a un objeto
   const input = pickupFormDataToInput(formData);
-  // Lo que eligió, para no borrarle el formulario si algo falla.
+
+  // lo que eligio, para no borrarle el formulario si algo falla
   const values = {
     scheduledDate: input.scheduledDate,
     timeSlot: input.timeSlot,
@@ -23,15 +23,19 @@ export async function createPickupAction(_prev: FormState, formData: FormData): 
     notes: input.notes ?? "",
   };
 
+  // valida con zod, si falla devuelve los errores de cada campo
   const parsed = createPickupSchema.safeParse(input);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
   try {
+    // crea la recoleccion
     const pickup = await createPickup(parsed.data as CreatePickupInput);
+    // refresca la lista de mis recolecciones
     revalidatePath("/recolecciones");
+    // devuelve el id para ir al seguimiento
     return { ok: true, message: "¡Recolección agendada!", values: { pickupId: pickup.id } };
   } catch (error) {
-    // Ej.: 404 "Dirección no encontrada", 400 "La fecha no puede estar en el pasado"
+    // muestra el mensaje del api (ej: direccion no encontrada)
     return { message: toUserMessage(error), values };
   }
 }

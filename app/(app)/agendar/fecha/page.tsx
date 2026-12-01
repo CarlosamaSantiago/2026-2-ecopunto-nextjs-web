@@ -9,10 +9,11 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agendar recolección" };
 
-/** 👤 María José — Figma: 08 Agendar · Fecha y dirección + 08c Confirmando */
+// paso 2 de agendar: dia, franja y direccion
 export default async function Page() {
   await requireUser();
 
+  // trae categorias y direcciones al tiempo
   let data;
   try {
     const [categories, addresses] = await Promise.all([getCategories(), getMyAddresses()]);

@@ -1,5 +1,6 @@
-/** 👤 María José — "Paso 1 de 2" + barra (Figma 05–08). */
+// texto "paso 1 de 2" y barra de progreso
 export function StepProgress({ step, total }: { step: number; total: number }) {
+  // porcentaje de la barra
   const percent = Math.round((step / total) * 100);
   return (
     <div className="flex flex-col gap-2">
