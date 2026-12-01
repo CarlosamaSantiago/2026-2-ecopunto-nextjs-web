@@ -26,8 +26,10 @@ test.describe("notificaciones @backend", () => {
     // La que estaba sin leer ahora aparece leída (sin el prefijo "Sin leer:")
     await expect(page.getByRole("button", { name: title, exact: true }).first()).toBeVisible();
 
+    // la campana sigue en el inicio (puede tener punto otra vez si otra prueba
+    // en paralelo le creo una notificacion nueva a camila)
     await page.goto("/inicio");
-    await expect(page.getByRole("link", { name: "Notificaciones", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Notificaciones/ })).toBeVisible();
 
     // Tocar una notificación de asignación lleva a esa recolección
     // (.first(): otros tests también asignan operadores y crean más de estas)
