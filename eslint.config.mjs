@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // El CI e2e-backend descarga el API de Nest en ./api
+    "api/**",
   ]),
 ]);
 
