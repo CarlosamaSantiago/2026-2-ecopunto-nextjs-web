@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decodeJwt, isExpired } from "@/lib/jwt";
-import { AUTH_PAGES, HOME_PATH, canAccess, isPrivatePath } from "@/lib/routes";
+import { AUTH_PAGES, HOME_PATH, canAccess, homeFor, isPrivatePath } from "@/lib/routes";
 
 /**
  * Primera barrera (antes de renderizar):
  *  1. Ruta privada sin sesión       -> /login?from=...
- *  2. Ruta de rol sin el rol         -> /inicio
+ *  2. Ruta de rol sin el rol         -> su inicio (ciudadano /inicio, admin /admin, operador /operador)
  *  3. /login o /registro con sesión  -> /inicio
  *  4. /sesion-expirada               -> borra la cookie y va a /login?motivo=sesion
  *
@@ -40,7 +40,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (user && !canAccess(pathname, user.roles)) {
-    return NextResponse.redirect(new URL(HOME_PATH, request.url));
+    return NextResponse.redirect(new URL(homeFor(user.roles), request.url));
   }
 
   if (user && AUTH_PAGES.includes(pathname)) {

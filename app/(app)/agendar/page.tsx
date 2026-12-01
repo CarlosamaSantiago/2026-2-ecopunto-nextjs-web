@@ -7,15 +7,14 @@ import { StepProgress } from "@/components/pickups/StepProgress";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getCategories } from "@/lib/api/points";
 import { toUserMessage } from "@/lib/api/client";
-import { hasRole } from "@/lib/jwt";
-import { requireUser } from "@/lib/session";
+import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agendar recolección" };
 
 // paso 1 de agendar: que vas a entregar y cuanto
 export default async function Page() {
-  // si no hay sesion manda al login
-  const user = await requireUser();
+  // solo los ciudadanos agendan: admin y operador van a su panel (proxy.ts + requireRole)
+  await requireRole("citizen");
 
   // titulo con enlace a mis recolecciones
 
@@ -33,19 +32,6 @@ export default async function Page() {
       }
     />
   );
-
-  // solo los ciudadanos agendan, a admin y operador se les muestra un aviso
-  if (!hasRole(user, "citizen")) {
-    return (
-      <>
-        {header}
-        <EmptyState
-          title="Solo los ciudadanos agendan recolecciones"
-          description="Tu cuenta es de operador o administrador. Usa tu panel para gestionarlas."
-        />
-      </>
-    );
-  }
 
   // trae las categorias activas (pilas, electronicos, aceite)
   let categories;
