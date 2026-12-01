@@ -2,26 +2,24 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { getUnreadCount } from "@/lib/api/pickups";
 
-/**
- * 👤 María José — campana del inicio con el punto naranja (GET /notifications/unread-count).
- * Es un Server Component async: el inicio lo envuelve en <Suspense> y mientras carga
- * muestra la campana sin punto (BellLink).
- */
+// campanita del inicio, pide cuantas hay sin leer
 export async function NotificationBell() {
   let unread = 0;
   try {
     unread = await getUnreadCount();
   } catch {
-    // Si el API falla, la campana se muestra igual (sin punto): no rompemos el inicio.
+    // si falla el api se muestra la campana sin punto
   }
   return <BellLink unread={unread} />;
 }
 
+// la campana con el punto naranja si hay sin leer
 export function BellLink({ unread = 0 }: { unread?: number }) {
+  const label = unread > 0 ? `Notificaciones (${unread} sin leer)` : "Notificaciones";
   return (
     <Link
       href="/notificaciones"
-      aria-label={unread > 0 ? `Notificaciones (${unread} sin leer)` : "Notificaciones"}
+      aria-label={label}
       className="border-line relative grid size-11 place-items-center rounded-full border bg-white"
     >
       <Bell className="size-5" aria-hidden />

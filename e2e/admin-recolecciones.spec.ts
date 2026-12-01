@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/**
- * 👤 María José — E2E del panel admin de recolecciones: Camila agenda, el admin la ve
- * en "Agendadas" y le asigna el operador; el seguimiento muestra quién va.
- */
+// e2e del admin de recolecciones: camila agenda y el admin le asigna operador
 
 async function login(page: Page, email: string) {
   await page.goto("/login");

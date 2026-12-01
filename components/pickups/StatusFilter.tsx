@@ -3,11 +3,10 @@ import { PICKUP_STATUSES } from "@/lib/pickups";
 import { cn, PICKUP_STATUS_LABEL } from "@/lib/utils";
 import type { PickupStatus } from "@/types/api";
 
-/**
- * 👤 María José — chips de filtro por estado. Son links (?status=): el filtro vive en la URL,
- * funciona sin JS y al volver atrás se conserva. Se reusa en el panel admin y el del operador.
- */
+// chips para filtrar por estado. son links con ?status= asi el filtro queda en la url
+// se usa en mis recolecciones, admin y operador
 export function StatusFilter({ basePath, current }: { basePath: string; current?: PickupStatus }) {
+  // "todas" mas un chip por cada estado
   const options: { value?: PickupStatus; label: string }[] = [
     { label: "Todas" },
     ...PICKUP_STATUSES.map((s) => ({ value: s, label: PICKUP_STATUS_LABEL[s] })),
@@ -15,6 +14,7 @@ export function StatusFilter({ basePath, current }: { basePath: string; current?
   return (
     <nav aria-label="Filtrar por estado" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
       {options.map((o) => {
+        // el chip del filtro actual va en verde
         const active = o.value === current;
         return (
           <Link

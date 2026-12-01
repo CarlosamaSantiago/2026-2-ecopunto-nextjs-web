@@ -1,9 +1,8 @@
 import type { Reward } from "@/types/api";
 
-/**
- * 👤 María José — lógica pura de recompensas (servidor, cliente y tests).
- * Los niveles son la copia de ECO_LEVELS del backend (rewards/enums/rewards.enums.ts).
- */
+// logica de recompensas
+
+// niveles por puntos, los mismos del backend
 export const ECO_LEVELS = [
   { name: "Semilla", minPoints: 0 },
   { name: "Brote", minPoints: 300 },
@@ -11,49 +10,64 @@ export const ECO_LEVELS = [
   { name: "Héroe del planeta", minPoints: 1500 },
 ] as const;
 
-/** Nivel actual y % de avance hacia el siguiente (para la barra del header verde). */
+// nivel actual, el siguiente y el porcentaje de la barra
 export function levelProgress(points: number) {
+  // ultimo nivel al que ya llego
   const index = ECO_LEVELS.findLastIndex((l) => points >= l.minPoints);
   const current = ECO_LEVELS[Math.max(index, 0)];
   const next = ECO_LEVELS[index + 1] ?? null;
-  if (!next) return { name: current.name, next: null, pointsToNext: 0, percent: 100 };
-  const span = next.minPoints - current.minPoints;
+
+  // ya esta en el nivel mas alto
+  if (!next) {
+    return { name: current.name, next: null, pointsToNext: 0, percent: 100 };
+  }
+
+  // cuanto lleva dentro del nivel actual
+  const levelSize = next.minPoints - current.minPoints;
+  const advanced = points - current.minPoints;
   return {
     name: current.name,
     next: next.name,
     pointsToNext: next.minPoints - points,
-    percent: Math.round(((points - current.minPoints) / span) * 100),
+    percent: Math.round((advanced / levelSize) * 100),
   };
 }
 
 export type RewardAvailability =
   { state: "available" } | { state: "insufficient"; missing: number } | { state: "soldout" };
 
-/** ¿Se puede canjear con este saldo? Mismas reglas que RewardsService.redeem del backend. */
+// dice si se puede canjear: disponible, faltan puntos o agotado
 export function rewardAvailability(
   reward: Pick<Reward, "cost" | "stock">,
   balance: number,
 ): RewardAvailability {
-  if (reward.stock !== null && reward.stock <= 0) return { state: "soldout" };
-  if (balance < reward.cost) return { state: "insufficient", missing: reward.cost - balance };
+  // stock null es ilimitado
+  if (reward.stock !== null && reward.stock <= 0) {
+    return { state: "soldout" };
+  }
+  // no le alcanza el saldo
+  if (balance < reward.cost) {
+    return { state: "insufficient", missing: reward.cost - balance };
+  }
   return { state: "available" };
 }
 
-/** 120000 → "120.000 L" */
-export const formatLiters = (liters: number) => `${new Intl.NumberFormat("es-CO").format(liters)} L`;
+// 120000 -> "120.000 L"
+export function formatLiters(liters: number) {
+  return `${new Intl.NumberFormat("es-CO").format(liters)} L`;
+}
 
-/** Íconos que el admin puede elegir para un cupón (los traduce <RewardIcon>). */
+// iconos que el admin puede elegir para un cupon
 export const REWARD_ICONS = ["gift", "tag", "coffee", "ticket", "sprout", "leaf", "shopping-bag"] as const;
 
-/**
- * GET /rewards devuelve un arreglo (no paginado). Para el panel admin lo paginamos aquí
- * con la misma forma Paginated<T> que usa el resto de la app y <Pagination>.
- */
+// el api devuelve todos los cupones juntos, aqui se parten en paginas para el admin
 export function paginateArray<T>(items: T[], page: number, limit: number) {
   const totalPages = Math.max(1, Math.ceil(items.length / limit));
+  // la pagina no puede ser menor a 1 ni mayor al total
   const current = Math.min(Math.max(page, 1), totalPages);
+  const start = (current - 1) * limit;
   return {
-    data: items.slice((current - 1) * limit, current * limit),
+    data: items.slice(start, start + limit),
     meta: { total: items.length, page: current, limit, totalPages },
   };
 }

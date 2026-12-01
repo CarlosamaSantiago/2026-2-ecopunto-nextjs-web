@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { AssignOperatorForm } from "@/components/admin/AssignOperatorForm";
 import { assignOperatorSchema } from "@/lib/validation/pickups.schema";
 
-/** 👤 María José — panel admin de recolecciones. */
+// pruebas del panel admin de recolecciones
 
 vi.mock("@/app/(admin)/admin/recolecciones/actions", () => ({ assignOperatorAction: vi.fn() }));
 

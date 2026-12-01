@@ -1,7 +1,7 @@
 import { paginateArray } from "@/lib/rewards";
 import { rewardFormDataToInput, rewardSchema } from "@/lib/validation/rewards.schema";
 
-/** 👤 María José — formulario de cupones del admin y paginación del catálogo. */
+// pruebas del formulario de cupones y la paginacion del admin
 
 const form = (values: Record<string, string>) => {
   const fd = new FormData();

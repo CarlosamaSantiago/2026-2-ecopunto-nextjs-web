@@ -5,7 +5,7 @@ import { StepProgress } from "@/components/pickups/StepProgress";
 import { usePickupDraftStore } from "@/store/pickup-draft.store";
 import type { WasteCategory } from "@/types/api";
 
-/** 👤 María José — componentes del flujo de agendar. */
+// pruebas de los componentes de agendar
 
 const category = (id: string, slug: string, name: string, pointsReward: number): WasteCategory => ({
   id,

@@ -1,10 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/**
- * 👤 María José — E2E de "Mis recompensas": resumen, canje con confirmación y código,
- * cupón agotado y usuario sin saldo. Los saldos se comparan relativos (antes/después)
- * porque otros tests también mueven los EcoPuntos de Camila.
- */
+// e2e de mis recompensas: resumen, canje, agotado y sin saldo
+// el saldo se compara antes y despues porque otras pruebas tambien lo cambian
 
 async function login(page: Page, email: string, password = "Ecopunto123") {
   await page.goto("/login");

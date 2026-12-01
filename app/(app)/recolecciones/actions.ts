@@ -9,49 +9,56 @@ import type { TimeSlot } from "@/types/api";
 import { fieldErrors } from "@/lib/validation/auth.schema";
 import { reschedulePickupSchema } from "@/lib/validation/pickups.schema";
 
-/** 👤 María José — acciones del seguimiento: cancelar y reagendar (PATCH /pickups/:id...). */
+// acciones del seguimiento: cancelar y reagendar
 
+// vuelve a cargar la lista y el detalle
 function refresh(id: string) {
   revalidatePath("/recolecciones");
   revalidatePath(`/recolecciones/${id}`);
 }
 
+// cancelar una recoleccion
 export async function cancelPickupAction(id: string): Promise<FormState> {
   await requireUser();
   try {
     await cancelPickup(id);
   } catch (error) {
-    // Ej.: 400 "No se puede pasar de PICKED_UP a CANCELLED"
+    // si ya no se puede cancelar el api responde 400 y se muestra el mensaje
     return { message: toUserMessage(error) };
   }
   refresh(id);
   return { ok: true, message: "Recolección cancelada" };
 }
 
+// reagendar: cambiar dia, franja o notas
 export async function reschedulePickupAction(
   id: string,
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   await requireUser();
-  // "" en un select = "no cambiar" → undefined
-  const text = (k: string) => String(formData.get(k) ?? "").trim() || undefined;
+  // lee un campo, si esta vacio es undefined ("sin cambiar")
+  const text = (key: string) => String(formData.get(key) ?? "").trim() || undefined;
+  const scheduledDate = text("scheduledDate");
+  const timeSlot = text("timeSlot");
+  const notes = text("notes");
+
+  // lo que escribio, para no borrarle el formulario
   const values = {
-    scheduledDate: text("scheduledDate") ?? "",
-    timeSlot: text("timeSlot") ?? "",
+    scheduledDate: scheduledDate ?? "",
+    timeSlot: timeSlot ?? "",
     notes: String(formData.get("notes") ?? ""),
   };
-  const parsed = reschedulePickupSchema.safeParse({
-    scheduledDate: text("scheduledDate"),
-    timeSlot: text("timeSlot"),
-    notes: text("notes"),
-  });
+
+  // valida (tiene que cambiar algo)
+  const parsed = reschedulePickupSchema.safeParse({ scheduledDate, timeSlot, notes });
   if (!parsed.success) {
     const errors = fieldErrors(parsed.error);
     return { errors, message: errors.form, values };
   }
 
   try {
+    // manda los cambios al api
     await reschedulePickup(id, { ...parsed.data, timeSlot: parsed.data.timeSlot as TimeSlot | undefined });
   } catch (error) {
     return { message: toUserMessage(error), values };

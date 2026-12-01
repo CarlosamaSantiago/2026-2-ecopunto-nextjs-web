@@ -15,23 +15,28 @@ import { isCancellable, schedulableDays, TIME_SLOTS } from "@/lib/pickups";
 import { formatDate, TIME_SLOT_LABEL } from "@/lib/utils";
 import type { Pickup } from "@/types/api";
 
-/**
- * 👤 María José — Reagendar (solo el dueño y solo si sigue "Agendada") y cancelar
- * (antes de recoger) con <ConfirmDialog>, nunca window.confirm.
- */
+// botones del seguimiento: reagendar y cancelar (con dialogo de confirmacion)
 export function PickupActions({ pickup, isOwner }: { pickup: Pickup; isOwner: boolean }) {
+  // pending mientras se cancela
   const [pending, startTransition] = useTransition();
+  // true cuando el formulario de reagendar esta abierto
   const [editing, setEditing] = useState(false);
+  // solo el dueno y solo si sigue agendada
   const canReschedule = isOwner && pickup.status === "SCHEDULED";
   const close = useCallback(() => setEditing(false), []);
 
+  // si ya se recogio o termino no hay botones
   if (!isCancellable(pickup.status)) return null;
 
+  // llama la action de cancelar y muestra el toast
   const cancel = () =>
     startTransition(async () => {
       const res = await cancelPickupAction(pickup.id);
-      if (res.ok) toast.success(res.message);
-      else toast.error(res.message ?? "No pudimos cancelar la recolección");
+      if (res.ok) {
+        toast.success(res.message);
+      } else {
+        toast.error(res.message ?? "No pudimos cancelar la recolección");
+      }
     });
 
   return (
@@ -69,10 +74,13 @@ export function PickupActions({ pickup, isOwner }: { pickup: Pickup; isOwner: bo
   );
 }
 
+// formulario para reagendar: nuevo dia, franja y notas
 function RescheduleForm({ pickup, onDone }: { pickup: Pickup; onDone: () => void }) {
-  const [state, action] = useActionState(reschedulePickupAction.bind(null, pickup.id), initialFormState);
+  // le pasamos el id de la recoleccion a la action
+  const rescheduleThis = reschedulePickupAction.bind(null, pickup.id);
+  const [state, action] = useActionState(rescheduleThis, initialFormState);
   useActionToast(state);
-  // Si se guardó, cerramos el formulario (la página ya se refrescó con revalidatePath).
+  // si se guardo bien cierra el formulario
   useEffect(() => {
     if (state.ok) onDone();
   }, [state, onDone]);

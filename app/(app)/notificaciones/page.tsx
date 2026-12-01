@@ -11,11 +11,12 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Notificaciones" };
 
-/** 👤 María José — Figma: 19 Notificaciones */
+// lista de notificaciones paginada
 export default async function Page({ searchParams }: PageProps<"/notificaciones">) {
   await requireUser();
   const page = parsePage((await searchParams).page);
 
+  // pide la pagina y cuantas hay sin leer al mismo tiempo
   let data;
   try {
     const [result, unread] = await Promise.all([getNotifications({ page, limit: 10 }), getUnreadCount()]);
@@ -37,6 +38,7 @@ export default async function Page({ searchParams }: PageProps<"/notificaciones"
         subtitle={unread > 0 ? `${unread} sin leer` : "Estás al día"}
         backHref="/inicio"
       />
+      {/* el boton solo sale si hay sin leer */}
       {unread > 0 && (
         <div className="-mt-2 flex justify-end">
           <MarkAllReadButton />

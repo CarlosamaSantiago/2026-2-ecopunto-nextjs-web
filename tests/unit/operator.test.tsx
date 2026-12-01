@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { OperatorPickupCard } from "@/components/operator/OperatorPickupCard";
 import type { Pickup } from "@/types/api";
 
-/** 👤 María José — tarjeta del panel del operador (máquina de estados en la UI). */
+// pruebas de la tarjeta del operador (botones segun el estado)
 
 const changePickupStatusAction = vi.fn();
 vi.mock("@/app/(operator)/operador/actions", () => ({

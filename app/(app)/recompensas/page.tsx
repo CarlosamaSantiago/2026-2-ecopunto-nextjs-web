@@ -16,14 +16,16 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Mis recompensas" };
 
-/** 👤 María José — Figma: 10 Recompensas + 11 Overlay · Canje exitoso */
+// mis recompensas: saldo, impacto, cupones para canjear, mis cupones e historial
 export default async function Page({ searchParams }: PageProps<"/recompensas">) {
   await requireUser();
+
+  // pagina del historial (?page=)
   const page = parsePage((await searchParams).page);
 
   let data;
   try {
-    // 4 llamadas en paralelo: no esperamos una para pedir la otra.
+    // pide las 4 cosas al mismo tiempo
     const [summary, rewards, transactions, redemptions] = await Promise.all([
       getRewardsSummary(),
       getRewards(),
@@ -44,8 +46,10 @@ export default async function Page({ searchParams }: PageProps<"/recompensas">) 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Mis recompensas" />
+      {/* saldo y nivel */}
       <RewardsHeader points={summary.ecoPoints} />
 
+      {/* contadores */}
       <dl className="grid grid-cols-3 gap-3 text-center">
         {[
           ["Recolecciones", summary.stats.pickups],
@@ -59,8 +63,10 @@ export default async function Page({ searchParams }: PageProps<"/recompensas">) 
         ))}
       </dl>
 
+      {/* impacto ambiental */}
       <ImpactGrid impact={summary.impact} />
 
+      {/* catalogo de cupones */}
       <section aria-labelledby="catalog-title">
         <h2 id="catalog-title" className="mb-3 text-lg font-semibold">
           Canjea tus puntos
@@ -78,6 +84,7 @@ export default async function Page({ searchParams }: PageProps<"/recompensas">) 
         )}
       </section>
 
+      {/* cupones que ya canjee con su codigo */}
       <section aria-labelledby="coupons-title">
         <h2 id="coupons-title" className="mb-3 text-lg font-semibold">
           Mis cupones
@@ -102,6 +109,7 @@ export default async function Page({ searchParams }: PageProps<"/recompensas">) 
         )}
       </section>
 
+      {/* historial de ecopuntos paginado */}
       <section aria-labelledby="history-title" className="flex flex-col gap-3">
         <h2 id="history-title" className="text-lg font-semibold">
           Historial de EcoPuntos

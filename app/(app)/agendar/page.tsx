@@ -12,9 +12,12 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agendar recolección" };
 
-/** 👤 María José — Figma: 05 Agendar · Pilas / 06 Electrónicos / 07 Aceite (paso 1 de 2) */
+// paso 1 de agendar: que vas a entregar y cuanto
 export default async function Page() {
+  // si no hay sesion manda al login
   const user = await requireUser();
+
+  // titulo con enlace a mis recolecciones
 
   const header = (
     <PageHeader
@@ -31,7 +34,7 @@ export default async function Page() {
     />
   );
 
-  // Autorización: el backend solo deja agendar a ciudadanos (POST /pickups → @Auth(citizen)).
+  // solo los ciudadanos agendan, a admin y operador se les muestra un aviso
   if (!hasRole(user, "citizen")) {
     return (
       <>
@@ -44,9 +47,11 @@ export default async function Page() {
     );
   }
 
+  // trae las categorias activas (pilas, electronicos, aceite)
   let categories;
   try {
-    categories = (await getCategories()).filter((c) => c.isActive);
+    const all = await getCategories();
+    categories = all.filter((c) => c.isActive);
   } catch (error) {
     return (
       <>

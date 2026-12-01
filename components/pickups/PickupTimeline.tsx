@@ -3,11 +3,8 @@ import { formatDateTime, PICKUP_STEPS, STEP_DESCRIPTION } from "@/lib/pickups";
 import { cn, PICKUP_STATUS_LABEL } from "@/lib/utils";
 import type { PickupStatus, PickupStatusLog } from "@/types/api";
 
-/**
- * 👤 María José — Línea de tiempo del seguimiento (Figma 14 Seguimiento 1–4).
- * Pasos hechos = check verde · paso actual = punto resaltado · pendientes = gris.
- * La fecha de cada paso sale del historial (statusHistory) que manda el backend.
- */
+// linea de tiempo: hechos con check verde, el actual resaltado y los pendientes en gris
+// la hora de cada paso sale del historial que manda el backend
 export function PickupTimeline({
   status,
   history = [],
@@ -15,8 +12,10 @@ export function PickupTimeline({
   status: PickupStatus;
   history?: PickupStatusLog[];
 }) {
+  // busca en el historial cuando paso a ese estado
   const loggedAt = (s: PickupStatus) => history.find((h) => h.status === s)?.createdAt;
 
+  // si se cancelo muestra un recuadro rojo en vez de los pasos
   if (status === "CANCELLED") {
     const at = loggedAt("CANCELLED");
     const note = history.find((h) => h.status === "CANCELLED")?.note;
@@ -37,13 +36,17 @@ export function PickupTimeline({
     );
   }
 
+  // posicion del estado actual (0 = agendada)
   const current = PICKUP_STEPS.indexOf(status);
 
   return (
     <ol aria-label="Seguimiento de la recolección" className="flex flex-col">
       {PICKUP_STEPS.map((step, i) => {
+        // hecho si esta antes del actual (o si ya se entrego todo)
         const done = i < current || status === "DELIVERED";
+        // el paso en el que va ahora
         const isCurrent = i === current && status !== "DELIVERED";
+        // hora en que llego a este paso
         const at = loggedAt(step);
         return (
           <li

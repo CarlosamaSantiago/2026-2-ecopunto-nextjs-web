@@ -91,7 +91,7 @@ export interface Address {
   isDefault: boolean;
 }
 
-// ---------- Recolecciones / Recompensas / Notificaciones (María José) ----------
+// ---------- recolecciones, recompensas y notificaciones ----------
 export type PickupStatus = "SCHEDULED" | "ON_THE_WAY" | "PICKED_UP" | "DELIVERED" | "CANCELLED";
 export type TimeSlot = "08:00-10:00" | "10:00-12:00" | "14:00-16:00" | "16:00-18:00";
 export type PickupQuantity = "ONE_BAG" | "TWO_THREE_BAGS" | "MORE_THAN_THREE";

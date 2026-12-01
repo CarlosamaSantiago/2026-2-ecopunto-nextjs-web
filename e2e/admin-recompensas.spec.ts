@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** 👤 María José — E2E del CRUD de cupones en el panel admin (listar, crear, editar, eliminar). */
+// e2e del admin de cupones: listar, crear, editar y eliminar
 
 async function login(page: Page, email: string) {
   await page.goto("/login");

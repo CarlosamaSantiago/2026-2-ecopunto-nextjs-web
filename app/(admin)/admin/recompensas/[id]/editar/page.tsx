@@ -9,12 +9,15 @@ import { updateRewardAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Editar cupón" };
 
-/** 👤 María José — Panel admin: editar y eliminar un cupón. */
+// admin: editar o eliminar un cupon
 export default async function Page({ params }: PageProps<"/admin/recompensas/[id]/editar">) {
   await requireRole("admin");
   const { id } = await params;
-  // El API no tiene GET /rewards/:id: lo buscamos en el catálogo (solo activos).
-  const reward = (await getRewards()).find((r) => r.id === id);
+
+  // el api no tiene get por id, entonces se busca en el catalogo
+  const rewards = await getRewards();
+  const reward = rewards.find((r) => r.id === id);
+  // si no existe muestra 404
   if (!reward) notFound();
 
   return (
@@ -25,6 +28,7 @@ export default async function Page({ params }: PageProps<"/admin/recompensas/[id
         backHref="/admin/recompensas"
         action={<RewardDeleteButton id={reward.id} title={reward.title} />}
       />
+      {/* mismo formulario de crear pero con los datos del cupon */}
       <RewardForm
         key={reward.id}
         action={updateRewardAction.bind(null, reward.id)}

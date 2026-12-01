@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** 👤 María José — E2E de la campanita y la pantalla de notificaciones. */
+// e2e de la campanita y la pantalla de notificaciones
 
 async function login(page: Page, email: string) {
   await page.goto("/login");

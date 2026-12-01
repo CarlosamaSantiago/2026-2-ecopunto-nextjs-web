@@ -1,10 +1,7 @@
 import { Coffee, Gift, Leaf, ShoppingBag, Sprout, Tag, Ticket } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * 👤 María José — el backend guarda el nombre del ícono como texto (reward.icon).
- * Aquí se traduce a un ícono de lucide; si no existe, se usa el regalo.
- */
+// el backend guarda el icono como texto, aqui se pasa al icono real
 const ICONS = {
   tag: Tag,
   coffee: Coffee,
@@ -16,6 +13,7 @@ const ICONS = {
 } as const;
 
 export function RewardIcon({ name, className }: { name: string; className?: string }) {
+  // si el nombre no existe usa el regalo
   const Icon = ICONS[name as keyof typeof ICONS] ?? Gift;
   return (
     <span
