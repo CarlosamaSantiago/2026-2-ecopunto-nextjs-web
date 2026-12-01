@@ -112,8 +112,8 @@ Medido sobre `main`, con el API REST real y su seed:
 | Verificación                   | Resultado              |
 | ------------------------------ | ---------------------- |
 | `pnpm lint` · `pnpm typecheck` | sin errores            |
-| `pnpm test` (Vitest)           | 122 pruebas en verde   |
-| `pnpm test:e2e` (Playwright)   | 39 pruebas en verde    |
+| `pnpm test` (Vitest)           | 120 pruebas en verde   |
+| `pnpm test:e2e` (Playwright)   | 37 pruebas en verde    |
 | `pnpm build`                   | compila las 33 páginas |
 
 ### Funcionalidades no alcanzadas
