@@ -22,7 +22,7 @@ Tres roles, cada uno con su propia navegación:
 
 | Ruta                                               | Qué se hace                                                                          | Rol      | Responsable |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- | ----------- |
-| `/login` · `/registro` · `/login/2fa`              | Iniciar sesión, crear cuenta y segundo paso con código TOTP                          | público  | Santiago    |
+| `/login` · `/registro`                             | Iniciar sesión y crear cuenta                                                        | público  | Santiago    |
 | `/inicio`                                          | Recomendador: mapa y lista de puntos cercanos según la ubicación y la categoría      | todos    | Joshua      |
 | `/buscar` · `/puntos`                              | Búsqueda por nombre o barrio, y lista paginada con filtros de categoría y verificado | todos    | Joshua      |
 | `/puntos/[id]` · `/puntos/[id]/como-llegar`        | Detalle (horario, qué recibe, sello verificado) y cómo llegar (Google Maps o Waze)   | todos    | Joshua      |
@@ -31,7 +31,6 @@ Tres roles, cada uno con su propia navegación:
 | `/recompensas`                                     | Saldo, nivel, impacto ambiental y canje de cupones                                   | todos    | María José  |
 | `/notificaciones`                                  | Notificaciones; la campana muestra un punto si hay sin leer                          | todos    | María José  |
 | `/perfil` · `/perfil/editar` · `/perfil/historial` | Perfil, editar datos e historial de EcoPuntos                                        | todos    | Santiago    |
-| `/perfil/seguridad`                                | Activar o desactivar la verificación en dos pasos (QR)                               | todos    | Santiago    |
 | `/perfil/direcciones`                              | CRUD de mis direcciones, con una predeterminada                                      | todos    | Joshua      |
 | `/operador`                                        | Recolecciones asignadas y avance de estados                                          | operator | María José  |
 | `/operador/entregas`                               | Registrar la entrega de un ciudadano en el punto (da EcoPuntos)                      | operator | Joshua      |
@@ -58,12 +57,11 @@ Copy-Item .env.example .env.local       # Windows PowerShell
 pnpm dev                                # http://localhost:3000
 ```
 
-| Rol                 | Correo                 | Contraseña                                                             |
-| ------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| admin               | `admin@ecopunto.co`    | `Ecopunto123`                                                          |
-| operator            | `operador@ecopunto.co` | `Ecopunto123`                                                          |
-| citizen             | `camila@ecopunto.co`   | `Ecopunto123`                                                          |
-| citizen con **2FA** | `dosfa@ecopunto.co`    | `Ecopunto123` + código (clave TOTP `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`) |
+| Rol      | Correo                 | Contraseña    |
+| -------- | ---------------------- | ------------- |
+| admin    | `admin@ecopunto.co`    | `Ecopunto123` |
+| operator | `operador@ecopunto.co` | `Ecopunto123` |
+| citizen  | `camila@ecopunto.co`   | `Ecopunto123` |
 
 ## 🧪 Pruebas
 
