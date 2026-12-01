@@ -64,6 +64,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/recolecci
                     Fecha
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
+                    Ciudadano
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
                     Dirección y residuos
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
@@ -83,6 +86,10 @@ export default async function Page({ searchParams }: PageProps<"/admin/recolecci
                     <td className="px-4 py-3 whitespace-nowrap">
                       <p className="font-semibold capitalize">{formatDate(p.scheduledDate)}</p>
                       <p className="text-ink-500 text-xs">{TIME_SLOT_LABEL[p.timeSlot]}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold">{p.user?.fullName ?? "—"}</p>
+                      <p className="text-ink-500 text-xs">{p.user?.email}</p>
                     </td>
                     <td className="px-4 py-3">
                       <p>{p.addressLine}</p>
@@ -106,7 +113,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/recolecci
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link
-                        href={`/recolecciones/${p.id}`}
+                        href={`/admin/recolecciones/${p.id}`}
                         className="text-brand-700 hover:bg-brand-50 inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold"
                         aria-label={`Ver seguimiento de la recolección en ${p.addressLine}`}
                       >

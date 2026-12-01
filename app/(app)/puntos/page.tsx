@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: PageProps<"/puntos">) {
         ) : (
           <>
             <p className="text-ink-500 text-sm">{result.meta.total} puntos</p>
-            <ul className="flex flex-col gap-3">
+            <ul className="grid gap-3 md:grid-cols-2">
               {result.data.map((p) => (
                 <li key={p.id}>
                   <PointCard point={p} />

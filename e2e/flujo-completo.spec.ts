@@ -13,16 +13,9 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-const balanceOf = async (page: Page) => {
-  await page.goto("/recompensas");
-  const text = await page.getByRole("region", { name: "Mis EcoPuntos" }).locator("p").nth(1).innerText();
-  return Number(text.replace(/\D/g, ""));
-};
-
 test("agendar → asignar → En camino → Recogida → Entregada → +EcoPuntos @backend", async ({ browser }) => {
   test.setTimeout(90_000);
   const camila = await loginAs(browser, "camila@ecopunto.co");
-  const before = await balanceOf(camila);
 
   // 1) Camila agenda aceite (50 EcoPuntos)
   await camila.goto("/agendar");
@@ -37,7 +30,7 @@ test("agendar → asignar → En camino → Recogida → Entregada → +EcoPunto
   // 2) El admin asigna al operador
   const admin = await loginAs(browser, "admin@ecopunto.co");
   await admin.goto("/admin/recolecciones?status=SCHEDULED");
-  const row = admin.locator(`tr:has(a[href="/recolecciones/${pickupId}"])`);
+  const row = admin.locator(`tr:has(a[href="/admin/recolecciones/${pickupId}"])`);
   await row.getByLabel("Operador").selectOption({ label: "Operador San Fernando" });
   await row.getByRole("button", { name: "Asignar" }).click();
   await expect(admin.getByText("Asignada a Operador San Fernando")).toBeVisible();
@@ -46,7 +39,7 @@ test("agendar → asignar → En camino → Recogida → Entregada → +EcoPunto
   const operador = await loginAs(browser, "operador@ecopunto.co");
   await operador.goto("/operador");
   // La tarjeta exacta: la que enlaza al seguimiento de ESTA recolección.
-  const card = () => operador.locator(`[role=article]:has(a[href="/recolecciones/${pickupId}"])`);
+  const card = () => operador.locator(`[role=article]:has(a[href="/operador/recolecciones/${pickupId}"])`);
   const openCard = async (status: string) => {
     // toPass reintenta: con 3 workers en paralelo la lista a veces tarda en reflejar el cambio
     await expect(async () => {
@@ -77,7 +70,14 @@ test("agendar → asignar → En camino → Recogida → Entregada → +EcoPunto
   await expect(camila.getByText("Ganaste +50 EcoPuntos")).toBeVisible();
   await camila.goto("/notificaciones");
   await expect(camila.getByText("Tus residuos llegaron a un operador autorizado").first()).toBeVisible();
-  await expect.poll(() => balanceOf(camila)).toBe(before + 50);
+  // el movimiento de ESTA recoleccion aparece en el historial con +50
+  // (no se compara el saldo total porque otras pruebas en paralelo tambien lo cambian)
+  await camila.goto("/recompensas");
+  const movement = camila
+    .getByRole("listitem")
+    .filter({ hasText: "Recolección a domicilio · Aceite de cocina usado" })
+    .first();
+  await expect(movement).toContainText("+50");
 });
 
 test("un ciudadano no entra al panel del operador @backend", async ({ browser }) => {

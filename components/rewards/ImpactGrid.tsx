@@ -33,7 +33,7 @@ export function ImpactGrid({ impact }: { impact: RewardsSummary["impact"] }) {
       <h2 id="impact-title" className="mb-3 text-lg font-semibold">
         Tu impacto
       </h2>
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(({ label, value, icon: Icon, tone }) => (
           <li key={label}>
             <Card className="flex h-full flex-col gap-1">

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { CalendarClock, Clock, MapPin, Navigation, Phone, Truck } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CategoryBadges, categoryStyle, TONE_ICON_CLASS } from "@/components/points/CategoryBadges";
-import { PointLocationMap } from "@/components/points/PointLocationMap";
 import { VerifiedInfo } from "@/components/points/VerifiedInfo";
 import { ButtonLink } from "@/components/ui/Button";
 import { Badge, Card, VerifiedBadge } from "@/components/ui/Card";
 import { getPoint } from "@/lib/api/points";
 import { orNotFound } from "@/lib/api/not-found";
 import { getOpenStatus, localDayAndMinutes, weeklySchedule } from "@/lib/points";
+import { hasRole } from "@/lib/jwt";
 import { requireUser } from "@/lib/session";
 import { cn, formatPoints } from "@/lib/utils";
 
@@ -16,7 +16,8 @@ export const metadata: Metadata = { title: "Detalle del punto" };
 
 /** 👤 Joshua — Figma: 04 Detalle · EcoAcopio San Fernando + Overlay ¿Qué significa Verificado? */
 export default async function Page({ params }: PageProps<"/puntos/[id]">) {
-  await requireUser();
+  const user = await requireUser();
+  const isCitizen = hasRole(user, "citizen");
   const { id } = await params;
   const point = await orNotFound(getPoint(id));
 
@@ -27,8 +28,6 @@ export default async function Page({ params }: PageProps<"/puntos/[id]">) {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={point.name} subtitle={`${point.neighborhood} · ${point.city}`} backHref="/inicio" />
-
-      <PointLocationMap point={point} />
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -53,16 +52,19 @@ export default async function Page({ params }: PageProps<"/puntos/[id]">) {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className={cn("grid gap-3", isCitizen && "grid-cols-2")}>
         <ButtonLink
           href={`/puntos/${point.id}/como-llegar`}
           icon={<Navigation className="size-4" aria-hidden />}
         >
           Cómo llegar
         </ButtonLink>
-        <ButtonLink href="/agendar" variant="secondary" icon={<Truck className="size-4" aria-hidden />}>
-          Recolección
-        </ButtonLink>
+        {/* agendar es solo del ciudadano */}
+        {isCitizen && (
+          <ButtonLink href="/agendar" variant="secondary" icon={<Truck className="size-4" aria-hidden />}>
+            Recolección
+          </ButtonLink>
+        )}
       </div>
 
       <section aria-labelledby="receives-title" className="flex flex-col gap-3">

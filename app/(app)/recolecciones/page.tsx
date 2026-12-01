@@ -10,14 +10,15 @@ import { getPickups } from "@/lib/api/pickups";
 import { toUserMessage } from "@/lib/api/client";
 import { parseStatus } from "@/lib/pickups";
 import { parsePage } from "@/lib/points";
-import { requireUser } from "@/lib/session";
+import { requireRole } from "@/lib/session";
 import { PICKUP_STATUS_LABEL } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Mis recolecciones" };
 
 // lista de mis recolecciones con filtro por estado y paginacion
 export default async function Page({ searchParams }: PageProps<"/recolecciones">) {
-  await requireUser();
+  // admin y operador ven las recolecciones en su panel
+  await requireRole("citizen");
 
   // lee ?status= y ?page= de la url
   const sp = await searchParams;
@@ -59,7 +60,7 @@ export default async function Page({ searchParams }: PageProps<"/recolecciones">
         />
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {result.data.map((p) => (
               <li key={p.id}>
                 <PickupCard pickup={p} />

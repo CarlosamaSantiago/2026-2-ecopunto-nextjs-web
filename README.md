@@ -23,7 +23,7 @@ Tres roles, cada uno con su propia navegación:
 | Ruta                                               | Qué se hace                                                                          | Rol      | Responsable |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- | ----------- |
 | `/login` · `/registro`                             | Iniciar sesión y crear cuenta                                                        | público  | Santiago    |
-| `/inicio`                                          | Recomendador: mapa y lista de puntos cercanos según la ubicación y la categoría      | todos    | Joshua      |
+| `/inicio`                                          | Recomendador: lista de puntos cercanos según la ubicación y la categoría             | todos    | Joshua      |
 | `/buscar` · `/puntos`                              | Búsqueda por nombre o barrio, y lista paginada con filtros de categoría y verificado | todos    | Joshua      |
 | `/puntos/[id]` · `/puntos/[id]/como-llegar`        | Detalle (horario, qué recibe, sello verificado) y cómo llegar (Google Maps o Waze)   | todos    | Joshua      |
 | `/agendar` · `/agendar/fecha`                      | Agendar una recolección a domicilio en 2 pasos                                       | todos    | María José  |
@@ -36,7 +36,7 @@ Tres roles, cada uno con su propia navegación:
 | `/operador/entregas`                               | Registrar la entrega de un ciudadano en el punto (da EcoPuntos)                      | operator | Joshua      |
 | `/admin` · `/admin/usuarios/**`                    | Resumen, usuarios: buscar, asignar roles, activar o desactivar                       | admin    | Santiago    |
 | `/admin/categorias`                                | CRUD de categorías de residuos                                                       | admin    | Santiago    |
-| `/admin/puntos/**`                                 | CRUD de puntos con mapa y horario, sello de verificado                               | admin    | Joshua      |
+| `/admin/puntos/**`                                 | CRUD de puntos con coordenadas y horario, sello de verificado                        | admin    | Joshua      |
 | `/admin/recompensas/**`                            | CRUD de cupones                                                                      | admin    | María José  |
 | `/admin/recolecciones`                             | Todas las recolecciones y asignación de operador                                     | admin    | María José  |
 
@@ -84,13 +84,12 @@ pnpm test:e2e --grep-invert @backend     # E2E que no necesitan backend
 
 ## 🛟 Problemas comunes
 
-| Síntoma                                         | Solución                                                                                                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| "No pudimos conectarnos con EcoPunto"           | El backend no está corriendo en :4000 o `API_URL` está mal en `.env.local`.                                   |
-| Login funciona pero me saca a /login            | El token venció (2h) o reiniciaron el backend con otro `JWT_SECRET`: vuelvan a entrar.                        |
-| Error de build _"blocking-prerender"_           | Envuelvan el componente que usa cookies/`usePathname` en `<Suspense>` (ver ARCHITECTURE §5).                  |
-| El mapa sale gris                               | Falta internet para los mapas de OpenStreetMap, o importaron `PointsMap` directo en vez de `PointsMapLoader`. |
-| Windows: Git marca todos los archivos cambiados | `git config --global core.autocrlf input`                                                                     |
+| Síntoma                                         | Solución                                                                                     |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| "No pudimos conectarnos con EcoPunto"           | El backend no está corriendo en :4000 o `API_URL` está mal en `.env.local`.                  |
+| Login funciona pero me saca a /login            | El token venció (2h) o reiniciaron el backend con otro `JWT_SECRET`: vuelvan a entrar.       |
+| Error de build _"blocking-prerender"_           | Envuelvan el componente que usa cookies/`usePathname` en `<Suspense>` (ver ARCHITECTURE §5). |
+| Windows: Git marca todos los archivos cambiados | `git config --global core.autocrlf input`                                                    |
 
 ---
 
@@ -100,7 +99,7 @@ Vercel + GitHub Actions. Paso a paso: **[docs/DEPLOY.md](./docs/DEPLOY.md)**.
 
 ## 📋 Entrega
 
-- **URL desplegada:** _pendiente_ (pasos en [docs/DEPLOY.md](./docs/DEPLOY.md)).
+- **URL desplegada:** https://2026-2-ecopunto-nextjs-web.vercel.app
 - **Backend que consume:** API REST [`2026-2-ecopunto-nestjs-api`](https://github.com/CarlosamaSantiago/2026-2-ecopunto-nestjs-api).
 - **Informe de funcionalidades:** se entrega en Intu (autenticación, autorización, gestión del estado y funcionalidades por rol).
 - **Credenciales de prueba:** las de la tabla de arriba (las crea el seed del backend).
@@ -109,18 +108,18 @@ Vercel + GitHub Actions. Paso a paso: **[docs/DEPLOY.md](./docs/DEPLOY.md)**.
 
 Medido sobre `main`, con el API REST real y su seed:
 
-| Verificación                   | Resultado              |
-| ------------------------------ | ---------------------- |
-| `pnpm lint` · `pnpm typecheck` | sin errores            |
-| `pnpm test` (Vitest)           | 120 pruebas en verde   |
-| `pnpm test:e2e` (Playwright)   | 37 pruebas en verde    |
-| `pnpm build`                   | compila las 33 páginas |
+| Verificación                   | Resultado                    |
+| ------------------------------ | ---------------------------- |
+| `pnpm lint` · `pnpm typecheck` | sin errores                  |
+| `pnpm test` (Vitest)           | 188 pruebas en verde         |
+| `pnpm test:cov` (cobertura)    | 98 % de líneas (mínimo 80 %) |
+| `pnpm test:e2e` (Playwright)   | 37 pruebas en verde          |
+| `pnpm build`                   | compila las 33 páginas       |
 
 ### Funcionalidades no alcanzadas
 
 - **Asignar el operador de un punto desde el formulario de admin.** El backend lo permite (`operatorId`), pero el formulario de puntos todavía no tiene el selector. Por ahora el operador del punto se define en el seed.
 - **"Mis puntos" del operador.** El API no tiene un endpoint que devuelva los puntos de un operador, así que en `/operador/entregas` el selector muestra todos los puntos; si elige uno que no opera, se muestra el error del backend (403).
-- **Mapa sin conexión.** Los mosaicos de OpenStreetMap necesitan internet; sin conexión el mapa se ve gris, aunque los pines y la lista funcionan.
 
 ### Dificultades
 

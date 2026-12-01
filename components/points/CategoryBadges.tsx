@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import type { WasteCategory } from "@/types/api";
 
-/** 👤 Joshua — color e ícono de cada categoría (mismos del Figma y de los pines del mapa). */
+/** 👤 Joshua — color e ícono de cada categoría (mismos del Figma). */
 export const CATEGORY_STYLE: Record<
   string,
   { tone: "brand" | "electronic" | "oil" | "neutral"; Icon: typeof Recycle }

@@ -15,6 +15,8 @@ import { reschedulePickupSchema } from "@/lib/validation/pickups.schema";
 function refresh(id: string) {
   revalidatePath("/recolecciones");
   revalidatePath(`/recolecciones/${id}`);
+  revalidatePath("/admin/recolecciones");
+  revalidatePath(`/admin/recolecciones/${id}`);
 }
 
 // cancelar una recoleccion

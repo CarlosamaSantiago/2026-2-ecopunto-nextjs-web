@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Role } from "@/types/api";
 import { decodeJwt, hasRole, isExpired, toSessionUser, type SessionUser } from "./jwt";
+import { homeFor } from "./routes";
 
 export const TOKEN_COOKIE = "token";
 const TWO_HOURS = 60 * 60 * 2; // igual a JWT_EXPIRES_IN del backend
@@ -43,9 +44,9 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-/** Para páginas/acciones de admin/operador: redirige a /inicio si no tiene el rol. */
+/** Para páginas/acciones de un rol: si no lo tiene, lo manda a su inicio (homeFor). */
 export async function requireRole(...roles: Role[]): Promise<SessionUser> {
   const user = await requireUser();
-  if (!hasRole(user, ...roles)) redirect("/inicio");
+  if (!hasRole(user, ...roles)) redirect(homeFor(user.roles));
   return user;
 }

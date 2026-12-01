@@ -18,7 +18,7 @@ import {
 } from "@/lib/validation/points.schema";
 import { useMapFilterStore } from "@/store/map-filter.store";
 
-/** 👤 Joshua — utilidades de puntos, schemas Zod y store del mapa. */
+/** 👤 Joshua — utilidades de puntos, schemas Zod y store de filtros. */
 
 /** Fecha en hora de Cali (UTC-5, sin horario de verano). */
 const cali = (iso: string) => new Date(`${iso}-05:00`);

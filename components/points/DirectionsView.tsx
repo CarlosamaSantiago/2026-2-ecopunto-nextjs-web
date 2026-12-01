@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Car, ExternalLink, Footprints, LocateFixed } from "lucide-react";
-import { PointsMapLoader } from "@/components/map/PointsMapLoader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -13,7 +12,7 @@ import { useUserLocation } from "./useUserLocation";
 
 /**
  * 👤 Joshua — Cómo llegar (Figma 13 A: a pie · 13 B: en carro).
- * Muestra mi ubicación y el punto; la ruta exacta la da Google Maps o Waze.
+ * Calcula distancia y tiempo aproximados; la ruta exacta la da Google Maps o Waze.
  */
 export function DirectionsView({ point }: { point: CollectionPoint }) {
   const { location, granted, status, request } = useUserLocation();
@@ -26,9 +25,6 @@ export function DirectionsView({ point }: { point: CollectionPoint }) {
 
   const km = granted ? haversineKm(location, destination) : null;
   const minutes = km !== null ? travelMinutes(km)[mode] : null;
-  const center = granted
-    ? { lat: (location.lat + destination.lat) / 2, lng: (location.lng + destination.lng) / 2 }
-    : destination;
 
   return (
     <div className="flex flex-col gap-4">
@@ -48,15 +44,6 @@ export function DirectionsView({ point }: { point: CollectionPoint }) {
           En carro
         </Chip>
       </div>
-
-      <PointsMapLoader
-        points={[point]}
-        center={center}
-        zoom={granted && km !== null && km > 4 ? 12 : 14}
-        userLocation={granted ? location : null}
-        selectedId={point.id}
-        className="rounded-card h-72 w-full"
-      />
 
       <Card className="flex items-center justify-between gap-3">
         {km !== null && minutes !== null ? (

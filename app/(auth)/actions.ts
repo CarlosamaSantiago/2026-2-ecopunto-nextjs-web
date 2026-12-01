@@ -26,13 +26,8 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   let roles: Role[] = [];
   try {
     const res = await authApi.login(parsed.data.email, parsed.data.password);
-
-    // La web no maneja verificación en dos pasos: si el API la pide, no hay token.
-    if (res.requiresTwoFactor || !res.token) {
-      return { message: "Esta cuenta usa verificación en dos pasos y no se puede usar en la web.", values };
-    }
     await createSession(res.token);
-    roles = res.user?.roles ?? [];
+    roles = res.user.roles;
   } catch (error) {
     // redirect() lanza un error especial de Next: hay que dejarlo pasar.
     unstable_rethrow(error);
@@ -52,7 +47,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
   try {
     const res = await authApi.register(parsed.data);
-    await createSession(res.token!);
+    await createSession(res.token);
   } catch (error) {
     return { message: toUserMessage(error), values };
   }

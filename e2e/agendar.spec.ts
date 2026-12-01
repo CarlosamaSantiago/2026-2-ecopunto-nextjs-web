@@ -68,10 +68,34 @@ test.describe("agendar recolección @backend", () => {
   });
 });
 
-test("un admin no puede agendar (autorización) @backend", async ({ page }) => {
+test("agendar y mis recolecciones son solo del ciudadano @backend", async ({ page }) => {
   await login(page, "admin@ecopunto.co");
+  // el menú no ofrece "Agendar" al admin
+  await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agendar", exact: true })).toHaveCount(0);
+  // y si escribe la ruta, lo manda a su panel
   await page.goto("/agendar");
-  await expect(
-    page.getByRole("heading", { name: "Solo los ciudadanos agendan recolecciones" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/recolecciones");
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("el admin ve de quién es cada recolección y el seguimiento sigue dentro del panel @backend", async ({
+  page,
+}) => {
+  await login(page, "admin@ecopunto.co");
+  await page.goto("/admin/recolecciones");
+  await expect(page.getByRole("columnheader", { name: "Ciudadano" })).toBeVisible();
+  await expect(page.getByText("camila@ecopunto.co").first()).toBeVisible();
+
+  await page
+    .getByRole("link", { name: /Ver seguimiento/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/admin\/recolecciones\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(/Ciudadano: .+@/)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Administración" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Volver", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/recolecciones$/);
 });

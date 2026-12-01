@@ -49,7 +49,7 @@ test.describe("recompensas @backend", () => {
 
     await expect.poll(() => balanceOf(page)).toBe(before - 300);
     await expect(page.getByRole("region", { name: "Mis EcoPuntos" })).toBeVisible();
-    await expect(page.getByText(code)).toBeVisible(); // aparece en "Mis cupones"
+    await expect(page.getByRole("region", { name: "Mis cupones" }).getByText(code)).toBeVisible();
   });
 
   test("un usuario nuevo no tiene saldo para canjear", async ({ page }) => {
